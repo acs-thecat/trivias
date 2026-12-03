@@ -95,8 +95,9 @@
   .scoreboard{display:flex;gap:18px 10px;flex-wrap:wrap;margin-bottom:14px;padding-top:12px}
   .team{position:relative;background:rgba(255,255,255,.06);border:2px solid rgba(255,255,255,.14);
     border-radius:12px;padding:9px 12px;display:flex;align-items:center;gap:10px;
-    min-width:150px;flex:1;cursor:pointer;transition:box-shadow .25s,border-color .25s,background .25s}
-  .team:hover{background:rgba(255,255,255,.09)}
+    min-width:150px;flex:1;cursor:default;transition:box-shadow .25s,border-color .25s,background .25s}
+  body.profesor .team:not(.turno){cursor:pointer}
+  body.profesor .team:not(.turno):hover{background:rgba(255,255,255,.09)}
   .team.turno{border:3px solid var(--tc);background:rgba(255,255,255,.11);
     box-shadow:0 0 0 3px color-mix(in srgb, var(--tc) 30%, transparent), 0 0 26px color-mix(in srgb, var(--tc) 55%, transparent);
     animation:brillo 1.4s ease-in-out infinite alternate}
@@ -261,6 +262,27 @@
   .hoja-estado{color:var(--cream-dim);font-size:13px;margin:14px 0 0}
   .m-turno .dot + .dot{margin-left:6px}
 
+  /* ---------- Juego individual (3 dic 2026): modo profesor, rachas, reglas y constancia ---------- */
+  body:not(.profesor) .solo-profe{display:none !important}
+  body.profesor .no-profe{display:none !important}
+  .team .racha{font-size:13px;font-weight:800;color:#ffb347;white-space:nowrap}
+  .reglas{margin:0;padding-left:20px;display:grid;gap:7px;color:var(--cream);font-size:14.5px;line-height:1.45}
+  .error{color:#ff9b8f;font-weight:700;min-height:1.2em;margin:16px 0 0;line-height:1.4}
+  .pie-profe{margin-top:16px;text-align:center}
+  .pie-profe .btn{font-size:13px;padding:7px 14px}
+  .aviso.racha{background:#2b1a05;color:#ffb347;border:2px solid #ffb347;margin-top:8px}
+  .overlay.capa-profe{z-index:85}
+  .profe-capa input{display:block;width:100%;max-width:300px;margin:6px auto 0;padding:12px;font-size:22px;text-align:center;
+    letter-spacing:4px;border-radius:10px;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.25);color:var(--cream);font-family:inherit}
+  .c-datos{color:var(--cream-dim);font-size:13px;margin:8px 0 0;line-height:1.4}
+  .rank li .nmb{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+  .rank li .nmb .nm{overflow-wrap:anywhere}
+  .rank li .dec{font-size:13.5px;color:var(--gold);font-weight:700}
+  .rank code, .c-part code{font-family:Consolas,"Courier New",monospace;letter-spacing:1px;color:var(--cream);font-weight:700;white-space:nowrap}
+  .c-part{margin:4px auto;background:rgba(224,177,58,.12);border:1px dashed rgba(224,177,58,.6);border-radius:12px;padding:10px 14px;font-size:15px;line-height:1.5}
+  .c-part code{font-size:22px;color:var(--gold)}
+  .c-nota{font-size:14px;color:var(--cream);margin:8px 0 14px;line-height:1.45}
+
   @media(max-width:760px){
     .board{grid-template-columns:1fr;gap:14px}
     .cat{border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:10px}
@@ -270,6 +292,15 @@
   }
   @media(max-width:560px){
     .team{flex:1 1 100%}
+    .overlay{padding:8px}
+    .modal{padding:14px 14px 18px}
+    .setup{padding:22px 16px}
+    .results h2{font-size:26px}
+    .results .grande .corona{width:52px;height:44px}
+    .rank li{padding:9px 11px;gap:9px}
+    .rank li .pos{width:28px;font-size:18px}
+    .rank li .pts{font-size:19px}
+    .topbtns .btn{padding:8px 11px;font-size:13px}
   }
 </style>
 </head>
@@ -280,19 +311,30 @@
   <section id="setup" class="setup">
     <div class="sub">Conciencia Histórica II</div>
     <h2>Trivia de repaso del semestre</h2>
-    <p class="lead">Concurso por equipos sobre todo el semestre: de la Revolución francesa a la Revolución Rusa, con dos temas por parcial. Elige cuántos equipos jugarán y dales un nombre.</p>
+    <p class="lead">Concurso individual sobre todo el semestre: de la Revolución francesa a la Revolución Rusa, con dos temas por parcial. Jueguen de 2 a 6 (mejor 4 o 5) y escriban sus nombres.</p>
     <div id="pendiente" class="pendiente hide"></div>
 
-    <span class="lbl">¿Cuántos equipos?</span>
+    <span class="lbl">Grupo</span>
+    <div class="names"><div class="nrow"><input id="grupoInp" list="gruposLista" maxlength="20" placeholder="Ej. B1 A o 5°C" autocomplete="off"></div></div>
+    <datalist id="gruposLista"></datalist>
+
+    <span class="lbl">¿Cuántos jugadores?</span>
     <div class="countrow" id="countRow"></div>
 
-    <span class="lbl">Grupo</span>
-    <div class="names"><div class="nrow"><input id="grupoInp" placeholder="Ej. B1 A o 5°C (para las estadísticas)" autocomplete="off"></div></div>
-
-    <span class="lbl">Nombres de los equipos</span>
+    <span class="lbl">Nombres de los jugadores</span>
+    <p class="nota" style="margin-bottom:8px">Nombre y apellido, como en Academic, en el orden en que están sentados: en ese orden pasan el turno y el robo.</p>
     <div class="names" id="names"></div>
 
-    <p class="nota" style="margin-top:14px">La ruleta elige el tema y, de los valores que le quedan al equipo, el puntaje: cada equipo juega una vez cada valor (100 a 500), en desorden. Los temas van como baraja: cada equipo pasa por todos antes de repetir uno, y el mismo tema no sale dos veces seguidas.</p>
+    <span class="lbl">Cómo se juega</span>
+    <ul class="reglas">
+      <li>La ruleta elige el tema y el valor. Al final todos habrán jugado los mismos valores (100 a 500), en desorden.</li>
+      <li>La voz lee la pregunta; al terminar tienes <span class="nTurno"></span> segundos para tocar tu respuesta. Las opciones cambian de lugar cada vez.</li>
+      <li>Si fallas, roba el que sigue por la mitad; si también falla, el siguiente, por la cuarta parte. Cada error tacha una opción. Al robar puedes pasar.</li>
+      <li>🔥 Cada 3 aciertos seguidos (tuyos o robados) ganas puntos extra: 50, luego 100 y después 200. Fallar rompe la racha; pasar, no.</li>
+      <li>⚡ Desde la mitad del juego, si en tu turno vas en último lugar a <span class="nRezago"></span> puntos o más del primero, tu pregunta vale la mitad de lo que te falta. El primer lugar no puede robarla.</li>
+      <li>🃏 Hay tres comodines escondidos para quien no va primero: si aciertas, sumas la mitad o le quitas <span class="nQuita"></span> a otro jugador. No se roban.</li>
+      <li>🏆 Al final, el 1.º, 2.º y 3.º lugar ganan 3, 2 y 1 décimas. Saquen captura de la constancia y súbanla a Academic.</li>
+    </ul>
 
     <span class="lbl">Voz y sonido</span>
     <div class="vozbox">
@@ -309,17 +351,19 @@
         <span class="seg"><button id="sonSi" onclick="ponerSonidos(true)">Sí</button><button id="sonNo" onclick="ponerSonidos(false)">No</button></span></div>
     </div>
 
-    <span class="lbl">Comodines y remontada</span>
-    <div class="vozbox">
+    <span class="lbl solo-profe">Comodines y remontada (sólo el profesor)</span>
+    <div class="vozbox solo-profe">
       <div class="fila"><span class="et">🃏 Comodines (3 por partida)</span>
         <span class="seg"><button id="comSi" onclick="ponerComodin(true)">Sí</button><button id="comNo" onclick="ponerComodin(false)">No</button></span></div>
-      <p class="nota">Tres preguntas escondidas, una en cada tercio del juego, sólo para quien no va en primer lugar. Al caer no se ve su valor: si aciertan, eligen sumar la mitad del valor de la casilla o quitarle <span class="nQuita"></span> a otro equipo (nadie baja de 0). Si fallan, se pierde y no se puede robar.</p>
+      <p class="nota">Tres preguntas escondidas, una en cada tercio del juego, sólo para quien no va en primer lugar. Al caer no se ve su valor: si acierta, elige sumar la mitad del valor de la casilla o quitarle <span class="nQuita"></span> a otro jugador (nadie baja de 0). Si falla, se pierde y no se puede robar.</p>
       <div class="fila"><span class="et">⚡ Remontada para el último</span>
         <span class="seg"><button id="remSi" onclick="ponerRemontada(true)">Sí</button><button id="remNo" onclick="ponerRemontada(false)">No</button></span></div>
-      <p class="nota">Una vez por partida, apenas se pasa la mitad de las preguntas (y antes del 65 %): si el último lugar va a <span class="nRezago"></span> puntos o más del primero, juega en ese momento su pregunta de menor valor, y si acierta suma la mitad de lo que le falta para alcanzar al primero. El primer lugar no puede robarla. No juega de más: esa pregunta sale de las suyas. Si su pregunta más barata ya vale eso o más, no hace falta y no sale.</p>
+      <p class="nota">Una vez por partida, desde la mitad de las preguntas y antes de la última ronda: cuando le toca a quien va en último lugar a <span class="nRezago"></span> puntos o más del primero, juega su pregunta de menor valor, y si acierta suma la mitad de lo que le falta para alcanzar al primero. Respeta los turnos. El primer lugar no puede robarla. No juega de más: esa pregunta sale de las suyas. Si su pregunta más barata ya vale eso o más, no sale.</p>
     </div>
 
+    <p class="error" id="errSetup"></p>
     <button class="btn btn-gold go" onclick="startGame()">Comenzar el juego ▸</button>
+    <div class="pie-profe"><button class="btn btn-ghost profeBtn" onclick="botonProfe()">🔒 Profesor</button></div>
   </section>
 
   <!-- JUEGO -->
@@ -331,10 +375,11 @@
       </div>
       <div class="topbtns">
         <button class="btn btn-ghost" id="vozBtn" onclick="alternarVoz()">Voz</button>
-        <button class="btn btn-ghost" id="tableroBtn" onclick="alternarTablero()" title="El tablero va oculto para que la atención esté en la ruleta. Tocar una casilla la abre sin ruleta.">Ver tablero</button>
-        <button class="btn btn-gold" onclick="terminarJuego()">Terminar y ver resultados</button>
-        <button class="btn btn-ghost" onclick="resetScores()">Reiniciar marcador</button>
-        <button class="btn btn-ghost" onclick="newGame()">Nuevo juego</button>
+        <button class="btn btn-ghost solo-profe" id="tableroBtn" onclick="alternarTablero()" title="El tablero va oculto para que la atención esté en la ruleta. Tocar una casilla la abre sin ruleta.">Ver tablero</button>
+        <button class="btn btn-gold solo-profe" onclick="terminarJuego()">Terminar y ver resultados</button>
+        <button class="btn btn-ghost solo-profe" onclick="resetScores()">Reiniciar marcador</button>
+        <button class="btn btn-ghost solo-profe" onclick="newGame()">Nuevo juego</button>
+        <button class="btn btn-ghost profeBtn" onclick="botonProfe()">🔒 Profesor</button>
       </div>
     </header>
 
@@ -343,20 +388,19 @@
     <div class="board hide" id="board"></div>
 
     <!-- Reglas: ocultas en el juego (Adrián, 25 nov 2026: que no se proyecten). Quitar "hide" para mostrarlas. -->
-    <p class="footnote hide">El borde marca al equipo al que le toca; la corona dorada, al primer lugar, y la plateada, al segundo.
-      Gira la ruleta: elige el tema y, de los valores que le quedan al equipo, el puntaje (cada equipo juega una vez cada valor, en desorden).
-      La voz lee la pregunta y, al terminar, corren <span class="nTurno"></span> segundos. Toca la letra que diga el equipo:
-      si falla, se tacha y se abre el robo (<span class="nRobo"></span> segundos y hojas en alto); cada equipo que tenga la correcta suma la mitad.
-      Al pasar la mitad de las preguntas, el último lugar puede tener su ⚡ remontada: vale la mitad de lo que le falta para el primero, y el primero no la roba.
-      Hay tres 🃏 comodines escondidos para quien no va primero: si aciertan, suman la mitad o le quitan <span class="nQuita"></span> a otro equipo; si fallan, se pierde y no se roba.
-      Al llegar a la 🏁 última ronda se anuncia; si al final el 1.º y el 2.º quedan muy cerca, se decide con ⚔️ muerte súbita.
-      Tocar el nombre de un equipo le da el turno.</p>
+    <p class="footnote hide">El borde marca al jugador al que le toca; las coronas, al primero, segundo y tercer lugar.
+      Gira la ruleta: elige el tema y, de los valores que le quedan al jugador, el puntaje (todos juegan los mismos valores, en desorden).
+      La voz lee la pregunta y, al terminar, corren <span class="nTurno"></span> segundos para tocar la respuesta.
+      Si falla, roba el siguiente por la mitad (<span class="nRobo"></span> segundos), y cada error tacha una opción y baja el valor a la mitad.
+      Cada 3 aciertos seguidos dan puntos extra. Desde la mitad del juego, el último lugar puede tener su ⚡ remontada en su turno.
+      Hay tres 🃏 comodines escondidos para quien no va primero. Si al final el 1.º y el 2.º quedan muy cerca, se decide con ⚔️ muerte súbita.</p>
   </section>
 
 </div>
 
 <div id="ruletaRoot"></div>
 <div id="modalRoot"></div>
+<div id="profeRoot"></div>
 
 <script>
 /* ====== CONTENIDO: 30 reactivos en 6 temas, repaso de todo el semestre. ====== */
@@ -760,27 +804,45 @@ const LETTERS = ["A","B","C","D"];
 // Sin dorado: el dorado queda sólo para la corona del primer lugar.
 const COLORS = ["#2a9d8f","#e76f51","#5fa8e6","#b48ad9","#6fc28b","#f06292"];
 const TEMA_COLORES = ["#e63946","#f3722c","#d4a017","#2a9d4f","#1d7fd1","#8e44ad","#c2185b","#00897b"];
-const T_TURNO = 22;   // segundos del equipo en turno; con voz, corren cuando termina de leer
-const T_ROBO = 10;    // segundos para que los demás escriban su letra
+const T_TURNO = 22;   // segundos del jugador en turno; con voz, corren cuando termina de leer
+const T_ROBO = 10;    // segundos de cada jugador que roba; con voz, corren cuando termina de decir su nombre
 const K_JUEGO = "trivia:" + CLAVE + ":juego";
 const K_AJUSTES = "trivia:" + CLAVE + ":ajustes";
+const K_PROFE = "trivias:profesor";          // hasta cuándo dura el modo profesor (sessionStorage)
+const K_DISPOSITIVO = "trivias:dispositivo";
+// Grupos que se sugieren (se puede escribir otro): así la hoja no separa "B1A", "B1 A" y "b1 a".
+const GRUPOS = ({lab:["B1 A","B1 B","B1 C","B1 D","I1A"], ch2:["5°A","5°B","5°C","5°D"]})[CLAVE] || [];
 
-let teams = [];        // {name, score, color}
+// Desde el 3 dic 2026 el juego es individual (prueba de Adrián con sus grupos: con 4 o 5 alumnos compitiendo
+// entre sí se engancharon más). Cada quien toca su respuesta en el dispositivo; no hay árbitro, así que no hay
+// "Me equivoqué de letra" ni ± de puntos (hacían trampa), salvo en el modo profesor. Por dentro, la lista de
+// jugadores se sigue llamando "teams".
+let teams = [];        // {name, score, color, racha, mejor, bonos}
 let teamCount = 4;
-let used = {};         // "c-r" -> {turno, acerto, robaron}
-let turn = 0;          // equipo al que le toca
+let used = {};         // "c-r" -> {turno, acerto, robo, comodin?}; en la muerte súbita {turno:-1, jugador, acerto, duelo:true}
+let turn = 0;          // jugador al que le toca
+let inicio = 0;        // quién empezó la partida (al volver a jugar empieza el siguiente)
 let P = null;          // la pregunta abierta
-let remontada = null;  // null: todavía no; {pendientes, jugaron}: ya salió (o {sinRezagado} si nadie iba rezagado)
-const REM_DESDE = 0.5, REM_HASTA = 0.65, REZAGO_MIN = 500;  // ventana (fracción de preguntas) y distancia al 1.º
-const COLOR_REM = "#ffffff";  // la remontada va en blanco, no en el color del equipo
+let girada = null;     // la casilla que ya sacó la ruleta (si se recarga la página antes de abrirla, se abre esa)
+let remontada = null;  // {normal, rondas, ultimo, armada:{eq, puerta}|null}
+const REM_DESDE = 0.5, REZAGO_MIN = 500;  // desde qué fracción de las preguntas y a qué distancia del 1.º
+const COLOR_REM = "#ffffff";  // la remontada va en blanco, no en el color del jugador
 let comodin = null;    // {objetivos:[n, n, n], jugados:[]}: tres preguntas escondidas, del 2.º lugar para abajo
 const COMODINES = 3, COMODIN_QUITA = 200;
 // Muerte súbita al final: si el 1.º y el 2.º quedan a DUELO_MAX o menos y el 3.º está a DUELO_TERCERO o más del 2.º.
 const DUELO_MAX = 150, DUELO_TERCERO = 300, DUELO_PREMIO = 200;
-let duelo = null;      // null: no se ha ofrecido; {hecho, ganador, a, b}
+let duelo = null;      // null: no se ha ofrecido; {hecho, ganador, a, b, ronda, res, turno, pendiente}
 let D = null;          // la pregunta abierta de la muerte súbita
-let partidaId = "", grupo = "";
+let partidaId = "", grupo = "", finalizada = false, finEn = 0;
 let verTablero = false; // el tablero va oculto: la atención va a la ruleta (Adrián, 25 nov 2026)
+// Rachas (Adrián, 3 dic 2026: "que cada tres [aciertos] de puntos extra", con 50, 100 y 200 de ejemplo). Calibrado
+// con la hoja de estadísticas (partidas limpias del 3 dic: ~72 % de acierto): con 4 o 5 jugadores, 3 de cada 4
+// llegan a 3 seguidas, 1 de cada 5 a 6 y casi nadie a 9; el bono cambia al ganador en ~4 % de las partidas
+// (con 100/200/300, en 8 %). De 9 en adelante, 200 por cada 3 más (sin tope, con 2 jugadores se dispararía).
+const RACHA_CADA = 3, RACHA_BONOS = [50, 100, 200];
+// Constancia (Adrián, 3 dic 2026): 3, 2 y 1 décimas al 1.º, 2.º y 3.º lugar de cada partida (empates comparten).
+const DECIMAS = [3, 2, 1];
+const SAL_CODIGOS = "IJM-trivias-2026";
 // Estadísticas: cada pregunta jugada va a la hoja "Estadísticas de trivias" (Apps Script "Trivias - estadisticas").
 const HOJA_TRIVIAS = "https://script.google.com/macros/s/AKfycbzMxG3WOasPLW1NQ9o1_eBS8s8RuhuuifIP-AlxpQIoWsKPNVg9aqmJOqkEOsOLz4WI/exec";
 const K_COLA = "trivias:cola";
@@ -792,13 +854,74 @@ function $(id){ return document.getElementById(id); }
 function escapeHtml(s){ return String(s).replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m])); }
 function key(c,r){ return c + "-" + r; }
 function mitad(p){ return Math.round(p / 2); }
+function a25(x){ return Math.max(25, Math.round(x / 25) * 25); }
 function totalCasillas(){ return CATEGORIES.reduce((n,c) => n + c.items.length, 0); }
 function usadas(){ return Object.keys(used).length; }
 function valores(){ return [...new Set(CATEGORIES.flatMap(c => c.items.map(i => i.pts)))].sort((a,b) => a - b); }
 function colorTema(c){ return TEMA_COLORES[c % TEMA_COLORES.length]; }
+function barajar(a){ a = a.slice(); for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function normal(s){ return String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/\s+/g, " ").trim(); }
 
-/* ---------- Valores: cada equipo juega una vez cada valor, en desorden ---------- */
-// Cada equipo tiene su bolsa con 100, 200, 300, 400 y 500 (dos o tres de cada uno si son 2 o 3 equipos)
+/* ---------- Modo profesor ---------- */
+// Sin el código, nadie ve lo que cambia el juego: ± de puntos, dar el turno, el tablero, cerrar una pregunta,
+// pausar el reloj, cancelar la ruleta, reiniciar, terminar antes, descartar un juego guardado o saltarse la muerte
+// súbita. Es el código de las lecturas: lo revisa el Apps Script contra la hoja "Resultados de lecturas" (pestaña
+// "Profesor", B1); no está en esta página (repo público). 5 intentos malos por dispositivo = media hora de espera.
+// Dura PROFE_MIN minutos o hasta "Salir".
+const PROFE_MIN = 30;
+function esProfe(){ try{ return (+sessionStorage.getItem(K_PROFE) || 0) > Date.now(); }catch(e){ return false; } }
+function pintarProfe(){
+  const si = esProfe();
+  document.body.classList.toggle("profesor", si);
+  document.querySelectorAll(".profeBtn").forEach(b => { b.textContent = si ? "🔓 Salir del modo profesor" : "🔒 Profesor"; });
+}
+setInterval(() => { if(document.body.classList.contains("profesor") !== esProfe()) pintarProfe(); }, 15000);
+function botonProfe(){
+  if(esProfe()){ try{ sessionStorage.removeItem(K_PROFE); }catch(e){} pintarProfe(); return; }
+  $("profeRoot").innerHTML = `
+    <div class="overlay capa-profe">
+      <div class="modal results profe-capa">
+        <h2>🔒 Modo profesor</h2>
+        <p class="duelo-reglas">Escribe el código del profesor (el mismo de las lecturas).</p>
+        <input id="profeInp" type="password" autocomplete="off" spellcheck="false" onkeydown="if(event.key==='Enter')entrarProfe()">
+        <p class="error" id="profeErr"></p>
+        <div class="fila centro"><button class="btn btn-gold" id="profeOk" onclick="entrarProfe()">Entrar</button>
+          <button class="btn btn-ghost" onclick="$('profeRoot').innerHTML=''">Cancelar</button></div>
+      </div>
+    </div>`;
+  setTimeout(() => { const i = $("profeInp"); if(i) i.focus(); }, 50);
+}
+function dispositivo(){
+  try{
+    let d = localStorage.getItem(K_DISPOSITIVO);
+    if(!d){ d = Date.now().toString(36) + Math.random().toString(36).slice(2, 8); localStorage.setItem(K_DISPOSITIVO, d); }
+    return d;
+  }catch(e){ return "sin-almacen"; }
+}
+async function entrarProfe(){
+  const inp = $("profeInp"), err = $("profeErr"), ok = $("profeOk");
+  if(!inp || ok.disabled) return;
+  const codigo = (inp.value || "").trim();
+  if(!codigo){ err.textContent = "Escribe el código."; return; }
+  ok.disabled = true; err.textContent = "Revisando…";
+  try{
+    // Va directo al Apps Script: el código nunca pasa por la cola ni se guarda en el dispositivo.
+    const r = await fetch(HOJA_TRIVIAS, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"},
+      body:JSON.stringify({evento:"profesor", id:"profe-" + Date.now().toString(36), codigo, dispositivo:dispositivo(), materia:MATERIA})});
+    const res = await r.json();
+    if(res && res.ok){
+      try{ sessionStorage.setItem(K_PROFE, String(Date.now() + PROFE_MIN * 60000)); }catch(e){}
+      $("profeRoot").innerHTML = ""; pintarProfe(); toast("🔓 Modo profesor");
+      return;
+    }
+    err.textContent = res && res.error === "bloqueado" ? "Demasiados intentos: espera media hora."
+      : res && res.error === "sin-codigo" ? "La hoja no tiene código del profesor." : "Código incorrecto.";
+  }catch(e){ err.textContent = "Sin conexión: no se pudo revisar el código."; }
+  ok.disabled = false; inp.select();
+}
+
+/* ---------- Valores: cada jugador juega una vez cada valor, en desorden ---------- */
+// Cada jugador tiene su bolsa con 100, 200, 300, 400 y 500 (dos o tres de cada uno si son 2 o 3 jugadores)
 // y la ruleta saca de ahí sin repetir: al final todos jugaron los mismos valores, pero no en fila.
 function porEquipo(){ return Math.max(1, Math.floor(CATEGORIES.length / Math.max(1, teams.length))); }
 function bolsa(i){
@@ -824,13 +947,13 @@ function juegoTerminado(){
   if(!teams.length) return false;
   return !libres().length || teams.every((t, i) => !bolsa(i).length);
 }
-// Casillas que le pueden salir al equipo: las de los valores que aún tiene en la bolsa.
+// Casillas que le pueden salir al jugador: las de los valores que aún tiene en la bolsa.
 function candidatos(i){
   const b = new Set(bolsa(i)), todas = libres();
   const ok = todas.filter(x => b.has(x.v));
   return ok.length ? ok : (b.size ? todas : []);
 }
-// Si al equipo en turno ya no le quedan valores (pasa sólo si se cambió el turno a mano), sigue el próximo.
+// Si al jugador en turno ya no le quedan valores (pasa sólo si el profesor cambió el turno), sigue el próximo.
 function ajustarTurno(){
   if(juegoTerminado()) return;
   for(let n = 0; n < teams.length && !bolsa(turn).length; n++) turn = (turn + 1) % teams.length;
@@ -838,8 +961,8 @@ function ajustarTurno(){
 // Primero el tema y luego el valor, sacado de su bolsa. En la remontada sólo entra el valor más bajo que le
 // quede (la pregunta más fácil).
 // El tema no se sortea a ciegas: así salían rachas (con 2 equipos, 72 % de las veces un equipo repetía tema en
-// sus primeras 4 tiradas y había unas 5 repeticiones seguidas por partida). Ahora va como baraja: a cada equipo
-// le sale uno de los temas que menos ha jugado (pasa por todos antes de repetir) y, si hay otro, nunca el de la
+// sus primeras 4 tiradas y había unas 5 repeticiones seguidas por partida). Va como baraja: a cada jugador le
+// sale uno de los temas que menos ha jugado (pasa por todos antes de repetir) y, si hay otro, nunca el de la
 // pregunta anterior ni el último que le salió a él. La ruleta sigue encendiendo todos los temas que le quedan.
 function elegirCasilla(eq, minimo){
   let cand = candidatos(eq);
@@ -865,57 +988,61 @@ function elegirCasilla(eq, minimo){
   const el = urna[Math.floor(Math.random() * urna.length)];
   return {c:el.c, r:el.r, temas:new Set(temas), valores:delTema.map(x => x.v).sort((a, b2) => a - b2)};
 }
-/* ---------- Remontada ---------- */
-// Una vez por partida: entre la mitad y el 65 % de las preguntas, si el último lugar va a REZAGO_MIN o más
-// del primero, juega en ese momento su pregunta de menor valor y, si acierta, suma la mitad de lo que le
-// falta para alcanzar al primero (o lo de la casilla, si es más). El primer lugar no puede robarla.
-// La pregunta sale de su bolsa: no juega de más, sólo la adelanta.
+
+/* ---------- Remontada (en su turno) ---------- */
+// Desde la mitad de las preguntas y antes de la última ronda: cuando le toca a quien va en último lugar a
+// REZAGO_MIN o más del primero, su pregunta es la de menor valor que le quede y, si acierta, vale la mitad de lo
+// que le falta para alcanzar al primero (o lo de la casilla, si es más). El primer lugar no puede robarla. Una vez
+// por partida, más las "relámpago" al empezar las rondas 7 y 8 (Adrián, 26 nov 2026; sólo existen con 2 o 3
+// jugadores). Ni la remontada ni el comodín le tocan dos veces seguidas al mismo.
+// Desde el 3 dic 2026 respeta los turnos: antes se jugaba apenas se detectaba, fuera de turno, y al que iba
+// muy atrás le tocaban varias seguidas (Adrián: "mejor que siga los turnos").
+const RONDAS_RELAMPAGO = [7, 8];
+function nuevaRemontada(){ return {normal:false, rondas:[], ultimo:null, armada:null}; }
 function infoRemontada(){
-  if(ajustes.remontada === false || !remontada || !remontada.pendientes || !remontada.pendientes.length) return null;
-  const eq = remontada.pendientes[0];
+  if(ajustes.remontada === false || !remontada || !remontada.armada || remontada.armada.eq !== turn || !teams[turn]) return null;
+  const eq = turn;
   const max = Math.max(...teams.map(t => t.score));
   const cand = candidatos(eq);
   const vmin = cand.length ? Math.min(...cand.map(x => x.v)) : 0;
   const mitadBrecha = Math.round(Math.max(0, max - teams[eq].score) / 2 / 50) * 50;
   return {equipo:eq, mitad:mitadBrecha, valor:Math.max(vmin, mitadBrecha)};
 }
-// Además de la remontada de la mitad del juego hay dos "relámpago" fijas, al empezar las rondas 7 y 8
-// (Adrián, 26 nov 2026). Ninguna le toca dos veces seguidas al mismo equipo: si sólo él califica, no sale.
-const RONDAS_RELAMPAGO = [7, 8];
+// Se revisa al empezar cada turno. Devuelve true si este turno acaba de volverse remontada.
 function revisarRemontada(){
-  if(ajustes.remontada === false || !teams.length) return false;
-  if(remontada && remontada.pendientes && remontada.pendientes.length) return false;
-  // Juego guardado con la versión anterior: su remontada de la mitad ya se resolvió.
-  if(remontada && !remontada.rondas){ remontada.rondas = []; remontada.normal = true; remontada.ultimos = remontada.jugaron || []; }
-  remontada = remontada || {pendientes:[], jugaron:[], rondas:[], normal:false, ultimos:[]};
-  const T = totalPreguntas(), h = usadas(), n = ronda().n;
-  let puerta = null;
-  if(RONDAS_RELAMPAGO.includes(n) && !remontada.rondas.includes(n)) puerta = n;
-  else if(!remontada.normal && h >= Math.ceil(T * REM_DESDE)){
-    if(h >= Math.ceil(T * REM_HASTA)){ remontada.normal = true; return false; }
-    puerta = "mitad";
+  if(!remontada || !("armada" in remontada)){
+    // Juego guardado con la versión por equipos: su remontada de la mitad ya se resolvió.
+    const v = remontada; remontada = nuevaRemontada();
+    if(v){ remontada.normal = !!(v.normal || (v.jugaron && v.jugaron.length)); remontada.rondas = v.rondas || []; }
   }
+  if(ajustes.remontada === false || !teams.length || juegoTerminado()){ remontada.armada = null; return false; }
+  if(remontada.armada && remontada.armada.eq === turn) return false;
+  remontada.armada = null;
+  const T = totalPreguntas(), h = usadas(), ro = ronda();
+  let puerta = null;
+  if(RONDAS_RELAMPAGO.includes(ro.n) && !remontada.rondas.includes(ro.n)) puerta = ro.n;
+  else if(!remontada.normal && h >= Math.ceil(T * REM_DESDE) && ro.n < ro.de) puerta = "mitad";
   if(puerta === null) return false;
-  const sc = teams.map(t => t.score), max = Math.max(...sc), min = Math.min(...sc);
-  if(max - min < REZAGO_MIN) return false;
-  // Sólo si de verdad le sube el valor. Si hay empate en el último lugar, la juegan todos,
-  // empezando por el que tiene el turno o el que sigue.
-  const mitadBrecha = Math.round((max - min) / 2 / 50) * 50;
-  const sirve = i => { const c = candidatos(i); return c.length && mitadBrecha > Math.min(...c.map(x => x.v)); };
-  const ultimos = teams.map((t, i) => (i - turn + teams.length) % teams.length)
-    .sort((a, b) => a - b).map(d => (turn + d) % teams.length)
-    .filter(i => teams[i].score === min && bolsa(i).length && sirve(i) && !(remontada.ultimos || []).includes(i));
-  if(!ultimos.length) return false;
-  if(puerta === "mitad") remontada.normal = true; else remontada.rondas.push(puerta);
-  remontada.pendientes = ultimos; remontada.ultimos = ultimos.slice();
+  const eq = turn, sc = teams.map(t => t.score), max = Math.max(...sc), min = Math.min(...sc);
+  if(teams[eq].score !== min || max - min < REZAGO_MIN || remontada.ultimo === eq || !bolsa(eq).length) return false;
+  const c = candidatos(eq);
+  if(!c.length) return false;
+  // Sólo si de verdad le sube el valor.
+  if(Math.round((max - min) / 2 / 50) * 50 <= Math.min(...c.map(x => x.v))) return false;
+  remontada.armada = {eq, puerta};
   return true;
 }
-function equipoActivo(){ const r = infoRemontada(); return r ? r.equipo : turn; }
+function gastarRemontada(eq){
+  const a = remontada && remontada.armada;
+  if(!a) return;
+  if(a.puerta === "mitad") remontada.normal = true; else remontada.rondas.push(a.puerta);
+  remontada.ultimo = eq; remontada.armada = null;
+}
 
 /* ---------- Comodines ---------- */
-// Tres preguntas escondidas por partida, una en cada tercio del juego. Sólo le tocan a un equipo que no vaya
-// en primer lugar (si le toca al primero, pasa a la siguiente pregunta). Al caer, no se ve el valor: si
-// aciertan, eligen sumar la mitad del valor de la casilla o quitarle COMODIN_QUITA a otro equipo.
+// Tres preguntas escondidas por partida, una en cada tercio del juego. Sólo le tocan a quien no va en primer
+// lugar (si le toca al primero, pasa a la siguiente pregunta). Al caer, no se ve el valor: si acierta, elige
+// sumar la mitad del valor de la casilla o quitarle COMODIN_QUITA a otro jugador.
 function planComodines(){
   const T = totalPreguntas();
   const tramos = [[0.15, 0.4], [0.4, 0.65], [0.65, 0.9]].slice(0, COMODINES);
@@ -933,17 +1060,42 @@ function comodinParaEsta(eq){
   // Que no se los lleve siempre el mismo: repite sólo si todos los demás que no van primero ya tuvieron uno.
   const ya = comodin.jugados || [];
   if(ya.includes(eq) && teams.some((t, i) => i !== eq && t.score < max && !ya.includes(i))) return false;
-  if(ya.length && ya[ya.length - 1] === eq) return false;   // nunca dos comodines seguidos al mismo equipo
+  if(ya.length && ya[ya.length - 1] === eq) return false;   // nunca dos comodines seguidos al mismo
   return true;
 }
 function tomarComodin(eq){ comodin.objetivos.sort((a, b) => a - b); (comodin.jugados = comodin.jugados || []).push(eq); return comodin.objetivos.shift(); }
-// Quiénes pueden robar la pregunta abierta: todos menos el que la contestó; en la remontada, tampoco el 1.º.
-// El comodín no se roba: si fallan, se pierde y se revela la respuesta (así no se asoma su valor).
-function robadores(){
-  if(!P || P.comodin) return [];
-  const max = Math.max(...teams.map(t => t.score));
-  return teams.map((t, i) => i).filter(i => i !== P.equipo && !(P.remontada && teams[i].score === max));
+
+/* ---------- Robo en cadena y rachas ---------- */
+// Robo (Adrián, 3 dic 2026): pasa al siguiente jugador en orden y "va disminuyendo el valor conforme van pasando
+// los jugadores, porque cada selección va revelando la incorrecta": la mitad, luego la cuarta parte y luego la
+// octava (múltiplos de 25). Pasar no tacha nada: el siguiente roba por lo mismo. Termina cuando alguien acierta,
+// cuando sólo queda la correcta o cuando ya pasaron todos. En la remontada no entra el primer lugar.
+function cadenaRobo(eq, esRemontada){
+  const max = Math.max(...teams.map(t => t.score)), out = [];
+  for(let d = 1; d < teams.length; d++){
+    const i = (eq + d) % teams.length;
+    if(esRemontada && teams[i].score === max) continue;
+    out.push(i);
+  }
+  return out;
 }
+// Rachas: aciertos seguidos, propios o robados. Fallar (en su turno o al robar) la rompe; pasar en el robo, no.
+function bonoRacha(n){ return n > 0 && n % RACHA_CADA === 0 ? RACHA_BONOS[Math.min(n / RACHA_CADA, RACHA_BONOS.length) - 1] : 0; }
+function anotarRacha(i, acerto){
+  const t = teams[i];
+  if(!acerto){ t.racha = 0; return {racha:0, bono:0}; }
+  t.racha = (t.racha || 0) + 1;
+  t.mejor = Math.max(t.mejor || 0, t.racha);
+  const b = bonoRacha(t.racha);
+  if(b){ t.score += b; t.bonos = (t.bonos || 0) + b; }
+  return {racha:t.racha, bono:b};
+}
+function avisoRacha(i, ra){
+  if(!ra || !ra.bono) return "";
+  setTimeout(() => { SON.racha(); toast(`🔥 ¡Racha de ${ra.racha}! +${ra.bono}`); }, 450);
+  return `<div class="aviso racha">🔥 ¡Racha de ${ra.racha}! ${escapeHtml(teams[i].name)} suma ${ra.bono} extra.</div>`;
+}
+function vozRacha(i, ra){ return ra && ra.bono ? [`¡Racha de ${ra.racha}! ${teams[i].name} suma ${ra.bono} extra.`] : []; }
 
 /* ---------- Sonidos (sin archivos) ---------- */
 let actx = null;
@@ -973,7 +1125,8 @@ const SON = {
   fin(){ tono(220, .8, "sawtooth", .13); tono(165, .8, "sawtooth", .09); },
   bien(){ tono(660, .18, "sine", .2); tono(880, .18, "sine", .2, .13); tono(1320, .4, "sine", .18, .26); },
   mal(){ tono(196, .5, "square", .1); tono(185, .5, "square", .08, .05); },
-  arriba(){ tono(523, .14, "triangle", .22); tono(659, .14, "triangle", .22, .12); tono(784, .5, "triangle", .24, .24); }
+  arriba(){ tono(523, .14, "triangle", .22); tono(659, .14, "triangle", .22, .12); tono(784, .5, "triangle", .24, .24); },
+  racha(){ [784, 988, 1175, 1568].forEach((f, k) => tono(f, k === 3 ? .45 : .12, "triangle", .2, k * .09)); }
 };
 
 /* ---------- Voz (la del navegador) ---------- */
@@ -1076,17 +1229,23 @@ function buildSetup(){
     const row = document.createElement("div"); row.className = "nrow";
     const dot = document.createElement("span"); dot.className = "dot"; dot.style.background = COLORS[i % COLORS.length];
     const inp = document.createElement("input");
-    inp.placeholder = "Equipo " + (i + 1);
-    inp.value = prev[i] || ("Equipo " + (i + 1));
+    inp.placeholder = "Jugador " + (i + 1) + ": nombre y apellido";
+    inp.value = prev[i] || "";
+    inp.maxLength = 40; inp.autocomplete = "off"; inp.spellcheck = false;
+    inp.setAttribute("autocapitalize", "words");
+    inp.oninput = () => { $("errSetup").textContent = ""; };
     row.appendChild(dot); row.appendChild(inp);
     nm.appendChild(row);
   }
-  pintarAjustes(); pintarPendiente();
+  const dl = $("gruposLista");
+  if(dl && !dl.children.length) dl.innerHTML = GRUPOS.map(g => `<option value="${escapeHtml(g)}"></option>`).join("");
+  if(GRUPOS.length) $("grupoInp").placeholder = "Ej. " + GRUPOS[0];
+  pintarAjustes(); pintarPendiente(); pintarProfe();
 }
 function ponerVoz(si){ ajustes.voz = si; guardarAjustes(); if(!si) voz.callar(); pintarAjustes(); pintarVozBtn(); }
 function ponerSonidos(si){ ajustes.sonidos = si; guardarAjustes(); pintarAjustes(); if(si){ despertarAudio(); SON.ding(); } }
-function ponerRemontada(si){ ajustes.remontada = si; guardarAjustes(); pintarAjustes(); }
-function ponerComodin(si){ ajustes.comodin = si; guardarAjustes(); pintarAjustes(); }
+function ponerRemontada(si){ if(!esProfe()) return; ajustes.remontada = si; guardarAjustes(); pintarAjustes(); }
+function ponerComodin(si){ if(!esProfe()) return; ajustes.comodin = si; guardarAjustes(); pintarAjustes(); }
 function pintarAjustes(){
   $("comSi").classList.toggle("on", ajustes.comodin !== false);
   $("comNo").classList.toggle("on", ajustes.comodin === false);
@@ -1122,9 +1281,21 @@ function probarVoz(){
   if(!voz.hay()){ alert("Este navegador no tiene voces en español."); return; }
   voz.decir(["Hola. Así se va a escuchar la trivia. Opción A: la voz también lee las respuestas."], null, true);
 }
+function limpiarNombre(s){ return String(s || "").replace(/\s+/g, " ").trim().slice(0, 40); }
+function normalizarGrupo(s){
+  const v = String(s || "").replace(/\s+/g, " ").trim().slice(0, 20);
+  const comp = x => normal(x).replace(/(\d)\s*(to|ro|ero|°|º)/g, "$1").replace(/[^a-z0-9]/g, "");
+  return GRUPOS.find(g => comp(g) === comp(v)) || v;
+}
 
 /* ---------- Juego guardado (por si se recarga la página) ---------- */
-function guardar(){ try{ localStorage.setItem(K_JUEGO, JSON.stringify({teams, used, turn, remontada, comodin, duelo, partidaId, grupo, t:Date.now()})); }catch(e){} }
+// También guarda la pregunta abierta con lo que ya se contestó: recargar no borra un error ni da otra oportunidad.
+function guardar(){
+  try{
+    localStorage.setItem(K_JUEGO, JSON.stringify({teams, used, turn, inicio, remontada, comodin, duelo, partidaId, grupo,
+      finalizada, finEn, girada, abierta:serializarP(), dueloAbierta:D, t:Date.now()}));
+  }catch(e){}
+}
 function nuevaPartida(){ return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
 function leerGuardado(){
   try{
@@ -1133,37 +1304,78 @@ function leerGuardado(){
   }catch(e){}
   return null;
 }
+function hayJugadas(g){ return !!(g && (Object.keys(g.used).length || g.teams.some(t => t.score) || g.abierta || g.girada)); }
+function pendienteSinTerminar(){ const g = leerGuardado(); return !!(g && !g.finalizada && hayJugadas(g)); }
 function pintarPendiente(){
   const box = $("pendiente"), g = leerGuardado();
-  if(!g || (!Object.keys(g.used).length && g.teams.every(t => !t.score))){ box.classList.add("hide"); return; }
+  if(!g || !hayJugadas(g)){ box.classList.add("hide"); return; }
   const min = Math.max(1, Math.round((Date.now() - g.t) / 60000));
   const cuando = min < 60 ? "hace " + min + " min" : "hace " + Math.round(min / 60) + " h";
   const jugadas = Object.keys(g.used).length;
-  box.innerHTML = `<p><b>Hay un juego sin terminar</b> (${cuando}, ${jugadas} ${jugadas === 1 ? "pregunta jugada" : "preguntas jugadas"}): ${g.teams.map(t => escapeHtml(t.name) + " " + t.score).join(" · ")}.</p>
-    <div class="fila"><button class="btn btn-teal" onclick="continuarGuardado()">Continuar ese juego</button>
-    <button class="btn btn-ghost" onclick="descartarGuardado()">Descartarlo</button></div>`;
+  const lista = g.teams.map(t => escapeHtml(t.name) + " " + t.score).join(" · ");
+  box.innerHTML = g.finalizada
+    ? `<p><b>La última partida ya terminó</b> (${cuando}): ${lista}.</p>
+      <div class="fila"><button class="btn btn-teal" onclick="verUltimosResultados()">Ver su constancia otra vez</button></div>`
+    : `<p><b>Hay un juego sin terminar</b> (${cuando}, ${jugadas} ${jugadas === 1 ? "pregunta jugada" : "preguntas jugadas"}): ${lista}.</p>
+      <div class="fila"><button class="btn btn-teal" onclick="continuarGuardado()">Continuar ese juego</button>
+      <button class="btn btn-ghost solo-profe" onclick="descartarGuardado()">Descartarlo</button></div>
+      <p class="nota no-profe" style="margin-top:8px">Para empezar otro, primero terminen este (o el profesor lo descarta).</p>`;
   box.classList.remove("hide");
 }
-function continuarGuardado(){
-  const g = leerGuardado(); if(!g) return;
-  teams = g.teams; used = g.used; turn = g.turn || 0; remontada = g.remontada || null;
+function cargarGuardado(g){
+  teams = g.teams.map(t => Object.assign({racha:0, mejor:0, bonos:0}, t));
+  used = g.used; turn = g.turn || 0; inicio = g.inicio || 0; remontada = g.remontada || null;
   if(turn >= teams.length) turn = 0;
   comodin = g.comodin || planComodines();
   duelo = g.duelo || null; partidaId = g.partidaId || nuevaPartida(); grupo = g.grupo || "";
-  mostrarJuego();
+  finalizada = !!g.finalizada; finEn = g.finEn || 0; girada = g.girada || null;
 }
-function descartarGuardado(){ try{ localStorage.removeItem(K_JUEGO); }catch(e){} pintarPendiente(); }
+function continuarGuardado(){
+  const g = leerGuardado(); if(!g) return;
+  cargarGuardado(g);
+  revisarRemontada();
+  mostrarJuego();
+  if(finalizada){ showResults(); return; }
+  if(g.dueloAbierta && duelo && !duelo.hecho){ restaurarDuelo(g.dueloAbierta); return; }
+  if(g.abierta && restaurarPregunta(g.abierta)) return;
+  if(girada && !used[key(girada.c, girada.r)]){ openQuestion(girada.c, girada.r); return; }
+  girada = null;
+  if(juegoTerminado() || (duelo && !duelo.hecho && duelo.a !== undefined)) setTimeout(terminarJuego, 350);
+}
+function verUltimosResultados(){ const g = leerGuardado(); if(!g) return; cargarGuardado(g); mostrarJuego(); showResults(); }
+function descartarGuardado(){ if(!esProfe()) return; try{ localStorage.removeItem(K_JUEGO); }catch(e){} pintarPendiente(); }
 
 /* ---------- Arranque y botones de arriba ---------- */
 function startGame(){
-  const inputs = [...document.querySelectorAll("#names input")];
-  teams = inputs.map((inp, i) => ({name:(inp.value.trim() || ("Equipo " + (i + 1))), score:0, color:COLORS[i % COLORS.length]}));
-  used = {}; turn = 0; remontada = null; comodin = planComodines(); duelo = null;
-  partidaId = nuevaPartida(); grupo = ($("grupoInp").value || "").trim();
+  const err = $("errSetup"), inputs = [...document.querySelectorAll("#names input")];
+  const g = normalizarGrupo($("grupoInp").value);
+  const nombres = inputs.map(i => limpiarNombre(i.value));
+  if(pendienteSinTerminar() && !esProfe()){ err.textContent = "Hay un juego sin terminar en este dispositivo: continúenlo (arriba) o pídanle al profesor que lo descarte."; return; }
+  if(!g){ err.textContent = "Escriban el grupo."; $("grupoInp").focus(); return; }
+  const falta = nombres.findIndex(n => !n);
+  if(falta >= 0){ err.textContent = "Falta el nombre del jugador " + (falta + 1) + "."; inputs[falta].focus(); return; }
+  const vistos = {};
+  for(let i = 0; i < nombres.length; i++){
+    const n = normal(nombres[i]);
+    if(vistos[n] !== undefined){ err.textContent = `"${nombres[i]}" está dos veces: agreguen el apellido.`; inputs[i].focus(); return; }
+    vistos[n] = i;
+  }
+  err.textContent = "";
+  $("grupoInp").value = g;
+  inputs.forEach((inp, i) => inp.value = nombres[i]);
+  teams = nombres.map((n, i) => ({name:n, score:0, color:COLORS[i % COLORS.length], racha:0, mejor:0, bonos:0}));
+  grupo = g; inicio = 0;
+  nuevaRonda();
   mostrarJuego();
 }
+// Partida nueva con los mismos jugadores (puntos, rachas y tablero en cero).
+function nuevaRonda(){
+  teams.forEach(t => { t.score = 0; t.racha = 0; t.mejor = 0; t.bonos = 0; });
+  used = {}; turn = inicio; remontada = nuevaRemontada(); comodin = planComodines(); duelo = null; D = null; P = null;
+  girada = null; finalizada = false; finEn = 0; partidaId = nuevaPartida();
+}
 function mostrarJuego(){
-  despertarAudio();
+  despertarAudio(); pedirPantalla();
   $("setup").classList.add("hide");
   $("game").classList.remove("hide");
   $("grupoTxt").textContent = grupo || "semestre";
@@ -1171,21 +1383,52 @@ function mostrarJuego(){
   window.scrollTo(0, 0);
   guardar(); renderAll();
 }
-function renderAll(){ ajustarTurno(); renderScoreboard(); renderTurnbar(); renderBoard(); pintarVozBtn(); }
-function newGame(sinPreguntar){
-  if(!sinPreguntar && usadas() && !confirm("¿Volver a la pantalla de inicio? El juego queda guardado y puedes continuarlo desde ahí.")) return;
+function renderAll(){ ajustarTurno(); renderScoreboard(); renderTurnbar(); renderBoard(); pintarVozBtn(); pintarProfe(); }
+function newGame(){
+  if(!esProfe()) return;
+  if(usadas() && !finalizada && !confirm("¿Volver a la pantalla de inicio? El juego queda guardado y se puede continuar desde ahí.")) return;
+  irAlInicio();
+}
+function irAlInicio(){
   cerrarTodo();
   $("game").classList.add("hide");
   $("setup").classList.remove("hide");
   buildSetup();
+  window.scrollTo(0, 0);
 }
-function resetScores(sinPreguntar){
-  if(!sinPreguntar && !confirm("¿Reiniciar el marcador? Se borran los puntos y el tablero vuelve a empezar.")) return;
-  teams.forEach(t => t.score = 0); used = {}; turn = 0; remontada = null; comodin = planComodines(); duelo = null;
-  partidaId = nuevaPartida();
-  guardar(); renderAll();
+function resetScores(){
+  if(!esProfe()) return;
+  if(!confirm("¿Reiniciar el marcador? Se borran los puntos y el tablero vuelve a empezar con los mismos jugadores.")) return;
+  cerrarTodo(); nuevaRonda(); guardar(); renderAll();
+}
+// La constancia sólo se puede reabrir mientras no empiece otra partida: antes de salir, que todos tengan su captura.
+function yaCapturaron(){
+  return !finalizada || confirm("¿Ya sacaron todos su captura de la constancia? Al empezar otra partida ya no se puede volver a abrir.");
+}
+function volverAJugar(){
+  if(!yaCapturaron()) return;
+  closeModal();
+  inicio = (inicio + 1) % teams.length;   // empieza el siguiente
+  nuevaRonda(); guardar(); renderAll();
+  toast(`Empieza ${teams[turn].name}`);
+}
+function nuevosJugadores(){
+  closeModal();   // la constancia se puede reabrir desde el inicio hasta que empiece otra partida
+  document.querySelectorAll("#names input").forEach(i => i.value = "");
+  irAlInicio();
 }
 function cerrarTodo(){ voz.callar(); detenerReloj(); ruletaGen++; P = null; D = null; $("ruletaRoot").innerHTML = ""; $("modalRoot").innerHTML = ""; }
+// Que la pantalla del celular no se apague a media partida.
+let candado = null;
+async function pedirPantalla(){
+  try{
+    if(!candado && "wakeLock" in navigator && document.visibilityState === "visible"){
+      candado = await navigator.wakeLock.request("screen");
+      candado.addEventListener("release", () => { candado = null; });
+    }
+  }catch(e){ candado = null; }
+}
+document.addEventListener("visibilitychange", () => { if(document.visibilityState === "visible" && !$("game").classList.contains("hide")) pedirPantalla(); });
 
 /* ---------- Estadísticas a la hoja de Google ---------- */
 // Cada pregunta jugada (y el final de cada partida) se manda al Apps Script. Si no hay internet, queda en una
@@ -1217,14 +1460,15 @@ function enviarPendientes(){
     .catch(() => { enviando = false; setTimeout(enviarPendientes, 15000); });
 }
 window.addEventListener("online", enviarPendientes);
-// Una fila por pregunta: tema, valor, quién contestó, si acertó y cuántos la tenían en el robo.
-function filaPregunta(c, r, extra){
+// Una fila por respuesta: la del jugador en turno y una por cada intento de robo (pasar no deja fila).
+function filasPregunta(c, r, n, tipo, intentos, extraDueno){
   const it = CATEGORIES[c].items[r];
-  return Object.assign({evento:"pregunta", n:usadas() + 1, tema:CATEGORIES[c].name, valor:it.pts,
-    pregunta:it.q.slice(0, 400), correcta:LETTERS[it.correct] + ") " + it.opts[it.correct]}, extra);
+  const base = {n, tema:CATEGORIES[c].name, pregunta:it.q.slice(0, 400), correcta:it.opts[it.correct]};
+  return intentos.map((x, k) => Object.assign({}, base, {tipo:k ? "Robo" : tipo, valor:x.valor, jugador:teams[x.jugador].name,
+    contesto:x.contesto, acerto:x.acerto ? 1 : 0, puntos:x.puntos || 0, racha:x.racha || 0, bono:x.bono || 0}, k ? {} : extraDueno));
 }
 
-/* ---------- Avisos grandes (última ronda, remontada, muerte súbita) ---------- */
+/* ---------- Avisos grandes (última ronda, remontada, rachas, muerte súbita) ---------- */
 function toast(texto){
   const t = document.createElement("div");
   t.className = "toast"; t.textContent = texto;
@@ -1239,17 +1483,21 @@ function pintarVozBtn(){
 }
 function alternarVoz(){ ajustes.voz = !ajustes.voz; guardarAjustes(); if(!ajustes.voz) voz.callar(); pintarVozBtn(); pintarAjustes(); }
 
-/* ---------- Marcador: coronas y turno ---------- */
+/* ---------- Marcador: coronas, rachas y turno ---------- */
+// Coronas de oro, plata y bronce para los tres primeros puntajes distintos (los empates comparten; con 0, nadie).
 function coronas(){
-  const sc = teams.map(t => t.score);
-  const top = Math.max(...sc);
-  const resto = sc.filter(s => s < top);
-  const seg = resto.length ? Math.max(...resto) : -Infinity;
-  return teams.map(t => (top > 0 && t.score === top) ? "oro" : (seg > 0 && t.score === seg) ? "plata" : "");
+  const distintos = [...new Set(teams.map(t => t.score).filter(s => s > 0))].sort((a, b) => b - a);
+  const tipos = ["oro", "plata", "bronce"];
+  return teams.map(t => { const k = distintos.indexOf(t.score); return k >= 0 && k < tipos.length ? tipos[k] : ""; });
+}
+// Lugar de cada jugador (1, 2, 3...): los empates comparten lugar y el siguiente puntaje es el lugar siguiente.
+function lugares(){
+  const distintos = [...new Set(teams.map(t => t.score))].sort((a, b) => b - a);
+  return teams.map(t => distintos.indexOf(t.score) + 1);
 }
 function svgCorona(tipo){
-  const f = tipo === "oro" ? ["#f5c542","#a8790f","#d9695f"] : ["#e3e8ee","#7d8896","#5b8fd6"];
-  const nombre = tipo === "oro" ? "Primer lugar" : "Segundo lugar";
+  const f = tipo === "oro" ? ["#f5c542","#a8790f","#d9695f"] : tipo === "plata" ? ["#e3e8ee","#7d8896","#5b8fd6"] : ["#d99a5b","#7a4a22","#2a9d8f"];
+  const nombre = tipo === "oro" ? "Primer lugar" : tipo === "plata" ? "Segundo lugar" : "Tercer lugar";
   return `<svg class="corona" viewBox="0 0 26 22" role="img" aria-label="${nombre}"><title>${nombre}</title>
     <path d="M4 17 L2 7 L8 11 L13 3.5 L18 11 L24 7 L22 17 Z" fill="${f[0]}" stroke="${f[1]}" stroke-width="1.3" stroke-linejoin="round"/>
     <rect x="4" y="17" width="18" height="3.2" rx="1" fill="${f[0]}" stroke="${f[1]}" stroke-width="1.3"/>
@@ -1259,46 +1507,48 @@ function svgCorona(tipo){
     <circle cx="13" cy="13" r="1.8" fill="${f[2]}"/></svg>`;
 }
 function renderScoreboard(){
-  const cor = coronas();
-  const act = equipoActivo(), rem = !!infoRemontada();
+  const cor = coronas(), rem = !!infoRemontada(), fin = juegoTerminado() || finalizada;
   const sb = $("scoreboard"); sb.innerHTML = "";
   teams.forEach((t, i) => {
     const el = document.createElement("div");
-    el.className = "team" + (i === act ? " turno" : "");
-    // La remontada se marca en blanco para que no se confunda con el color del equipo.
-    el.style.setProperty("--tc", i === act && rem ? COLOR_REM : t.color);
-    el.title = i === act ? "Le toca a este equipo" : "Toca para darle el turno a este equipo";
+    const leToca = i === turn && !fin;
+    el.className = "team" + (leToca ? " turno" : "");
+    // La remontada se marca en blanco para que no se confunda con el color del jugador.
+    el.style.setProperty("--tc", leToca && rem ? COLOR_REM : t.color);
     el.onclick = () => darTurno(i);
-    el.innerHTML = `${i === act ? `<span class="letoca">${rem ? "⚡ Remontada" : "Le toca"}</span>` : ""}
+    const racha = (t.racha || 0) >= 2 ? `<span class="racha" title="Aciertos seguidos">🔥${t.racha}</span>` : "";
+    el.innerHTML = `${leToca ? `<span class="letoca">${rem ? "⚡ Remontada" : "Le toca"}</span>` : ""}
       <span class="dot" style="background:${t.color}"></span>
-      <div class="nm">${cor[i] ? svgCorona(cor[i]) : ""}<span>${escapeHtml(t.name)}</span></div>
+      <div class="nm">${cor[i] ? svgCorona(cor[i]) : ""}<span>${escapeHtml(t.name)}</span>${racha}</div>
       <span class="sc">${t.score}</span>
-      <span class="adj">
-        <button title="Sumar 50" onclick="event.stopPropagation();adjust(${i},50)">+</button>
-        <button title="Restar 50" onclick="event.stopPropagation();adjust(${i},-50)">−</button>
+      <span class="adj solo-profe">
+        <button title="Modo profesor: sumar 50" onclick="event.stopPropagation();adjust(${i},50)">+</button>
+        <button title="Modo profesor: restar 50" onclick="event.stopPropagation();adjust(${i},-50)">−</button>
       </span>`;
     sb.appendChild(el);
   });
 }
-function adjust(i, d){ teams[i].score += d; guardar(); renderScoreboard(); }
-function darTurno(i){ if(P) return; turn = i; renderAll(); guardar(); }
+function adjust(i, d){ if(!esProfe() || finalizada) return; teams[i].score += d; guardar(); renderScoreboard(); }
+function darTurno(i){
+  if(!esProfe() || P || D || finalizada || i === turn || $("ruletaRoot").innerHTML.trim()) return;
+  turn = i; girada = null; revisarRemontada(); guardar(); renderAll();
+}
 
 function renderTurnbar(){
   const tb = $("turnbar");
   if(!teams.length){ tb.innerHTML = ""; return; }
   const t = teams[turn];
   tb.style.setProperty("--tc", t.color);
-  if(juegoTerminado()){
-    tb.innerHTML = `<div><span class="tb-info">Se jugaron todas las preguntas</span><span class="tb-le">¡Fin del juego!</span></div>
-      <button class="btn btn-gold btn-big" onclick="terminarJuego()">Ver resultados</button>`;
+  if(juegoTerminado() || finalizada){
+    tb.innerHTML = `<div><span class="tb-info">${finalizada ? "Partida terminada" : "Se jugaron todas las preguntas"}</span><span class="tb-le">¡Fin del juego!</span></div>
+      <button class="btn btn-gold btn-big" onclick="terminarJuego()">${finalizada ? "Ver la constancia" : "Ver resultados"}</button>`;
     return;
   }
   const ro = ronda(), rem = infoRemontada();
   if(rem){
-    const r = teams[rem.equipo];
     tb.style.setProperty("--tc", COLOR_REM);
     tb.innerHTML = `<div><span class="tb-info">⚡ Remontada · ronda ${ro.n} de ${ro.de}</span>
-        <span class="tb-le">Juega <b>${escapeHtml(r.name)}</b>, que va en último lugar</span>
+        <span class="tb-le">Le toca a <b>${escapeHtml(t.name)}</b>, que va en último lugar</span>
         <span class="tb-rem">Vale <b>${rem.valor}</b> puntos. El primer lugar no puede participar.</span></div>
       <button class="btn btn-gold btn-big" onclick="girar()">Girar la ruleta</button>`;
     return;
@@ -1308,7 +1558,7 @@ function renderTurnbar(){
     <button class="btn btn-gold btn-big" onclick="girar()">Girar la ruleta</button>`;
 }
 
-/* ---------- Tablero ---------- */
+/* ---------- Tablero (sólo el profesor) ---------- */
 function renderBoard(){
   const board = $("board"); board.innerHTML = "";
   CATEGORIES.forEach((cat, c) => {
@@ -1327,7 +1577,7 @@ function renderBoard(){
         tile.textContent = it.pts;
         tile.title = "Abrir esta pregunta sin ruleta";
         tile.onclick = () => {
-          if(bloqueado() || P) return;
+          if(!esProfe() || bloqueado() || P || D || finalizada || juegoTerminado()) return;
           verTablero = false; renderBoard();   // que no se quede proyectado al cerrar la pregunta
           openQuestion(c, r);
         };
@@ -1336,11 +1586,11 @@ function renderBoard(){
     });
     col.appendChild(tiles); board.appendChild(col);
   });
-  board.classList.toggle("hide", !verTablero);
+  board.classList.toggle("hide", !verTablero || !esProfe());
   const b = $("tableroBtn"); if(b) b.textContent = verTablero ? "Ocultar tablero" : "Ver tablero";
 }
-// Sólo para el profesor: el tablero no se proyecta salvo que haga falta abrir una casilla a mano.
 function alternarTablero(){
+  if(!esProfe()) return;
   verTablero = !verTablero; renderBoard();
   if(verTablero) $("board").scrollIntoView({block:"nearest", behavior:"smooth"});
 }
@@ -1396,14 +1646,16 @@ function svgRuleta(disp){
 }
 let giroAng = 0, ruletaGen = 0;
 function girar(){
-  if(P || $("ruletaRoot").innerHTML.trim() || bloqueado()) return;
+  if(P || D || finalizada || $("ruletaRoot").innerHTML.trim() || bloqueado()) return;
+  ajustarTurno();
+  if(juegoTerminado()){ terminarJuego(); return; }
   const rem = infoRemontada();
-  if(!rem) ajustarTurno();
-  if(juegoTerminado()){ showResults(); return; }
-  const eq = rem ? rem.equipo : turn;
+  const eq = turn;
   const el = elegirCasilla(eq, !!rem);
-  if(!el){ showResults(); return; }
+  if(!el){ terminarJuego(); return; }
   el.comodin = !rem && comodinParaEsta(eq);
+  // Si se recarga la página mientras gira, al continuar se abre esta misma casilla (no se vale volver a girar).
+  girada = {c:el.c, r:el.r}; guardar();
   despertarAudio(); voz.callar();
   const gen = ++ruletaGen;
   const disp = el.temas;
@@ -1418,8 +1670,9 @@ function girar(){
         </div>
         <div class="ruleta-lado">
           <div class="quien">${rem ? "⚡ Remontada de" : "Ruleta de"} <b>${escapeHtml(t.name)}</b></div>
-          <div class="nr">${rem ? `Vale ${rem.valor} puntos. El primer lugar no puede participar.` : `Ronda ${ro.n} de ${ro.de}`}</div>          <div class="ruleta-res" id="ruletaRes"><div class="girando">Girando…</div></div>
-          <div class="ruleta-acts" id="ruletaActs"><button class="btn btn-ghost" onclick="cancelarRuleta()">Cancelar</button></div>
+          <div class="nr">${rem ? `Vale ${rem.valor} puntos. El primer lugar no puede participar.` : `Ronda ${ro.n} de ${ro.de}`}</div>
+          <div class="ruleta-res" id="ruletaRes"><div class="girando">Girando…</div></div>
+          <div class="ruleta-acts" id="ruletaActs"><button class="btn btn-ghost solo-profe" onclick="cancelarRuleta()">Cancelar</button></div>
         </div>
       </div>
     </div>`;
@@ -1453,7 +1706,7 @@ function girar(){
 }
 function aterrizar(el, gen){
   if(gen !== ruletaGen || !$("ruletaRes")) return;
-  const cat = CATEGORIES[el.c], it = cat.items[el.r];
+  const cat = CATEGORIES[el.c], it = cat.items[el.r], t = teams[turn];
   const seg = $("seg-" + el.c);
   if(seg && seg.ownerSVGElement){
     const marco = seg.cloneNode(false);
@@ -1464,16 +1717,16 @@ function aterrizar(el, gen){
   }
   const res = $("ruletaRes");
   const temaHtml = `<div class="tema"><i style="background:${colorTema(el.c)}"></i><span>${escapeHtml(cat.name)}</span></div>`;
-  // Comodín: no se ve el valor de la casilla, sólo lo que pueden elegir si aciertan.
+  const nombre = cat.name.trim(), punto = /[.?!]$/.test(nombre) ? "" : ".";
+  // Comodín: no se ve el valor de la casilla, sólo lo que puede elegir si acierta.
   const comodinFinal = () => {
     if(gen !== ruletaGen || !$("ruletaRes")) return;
     const x = mitad(it.pts);
     res.innerHTML = temaHtml + `<div class="valor">🃏 <small>¡Comodín!</small></div>`
-      + `<div class="abriendo">Si aciertan, eligen: sumar ${x} o quitarle ${COMODIN_QUITA} a otro equipo.</div>`
+      + `<div class="abriendo">Si aciertas, eliges: sumar ${x} o quitarle ${COMODIN_QUITA} a otro jugador.</div>`
       + `<div class="abriendo">Abriendo la pregunta…</div>`;
     SON.arriba();
-    const nombre = cat.name.trim();
-    voz.decir([`${nombre}${/[.?!]$/.test(nombre) ? "" : "."} ¡Comodín! Si aciertan, eligen: sumar ${x} puntos, o quitarle ${COMODIN_QUITA} a otro equipo.`], () => {
+    voz.decir([`${t.name}: ${nombre}${punto} ¡Comodín! Si aciertas, eliges: sumar ${x} puntos, o quitarle ${COMODIN_QUITA} a otro jugador.`], () => {
       setTimeout(() => abrirDesdeRuleta(el.c, el.r, gen), vozActiva() ? 600 : 2600);
     });
   };
@@ -1486,14 +1739,12 @@ function aterrizar(el, gen){
       + `<div class="abriendo">Abriendo la pregunta…</div>`;
     SON.ding();
     // Sin botón de "abrir": la pregunta se abre sola, y así ningún clic cae sobre una opción.
-    const nombre = cat.name.trim();
     const espera = vozActiva() ? 600 : 1800;
-    const dicho = `${nombre}${/[.?!]$/.test(nombre) ? "" : "."} ` + (rem ? `Si aciertan, valen ${vale} puntos.` : `Por ${it.pts} puntos.`);
-    voz.decir([dicho], () => {
+    voz.decir([`${t.name}: ${nombre}${punto} ` + (rem ? `Si aciertas, vale ${vale} puntos.` : `Por ${it.pts} puntos.`)], () => {
       setTimeout(() => abrirDesdeRuleta(el.c, el.r, gen), espera);
     });
   };
-  // El rodillo pasa por los valores que el equipo todavía puede sacar en este tema.
+  // El rodillo pasa por los valores que el jugador todavía puede sacar en este tema.
   const vals = el.valores;
   if(vals.length > 1){
     res.innerHTML = temaHtml + `<div class="valor" id="rodillo">${vals[0]}</div>`;
@@ -1516,7 +1767,7 @@ function abrirDesdeRuleta(c, r, gen){
   $("ruletaRoot").innerHTML = "";
   openQuestion(c, r);
 }
-function cancelarRuleta(){ ruletaGen++; voz.callar(); $("ruletaRoot").innerHTML = ""; bloquear(); }
+function cancelarRuleta(){ if(!esProfe()) return; ruletaGen++; voz.callar(); $("ruletaRoot").innerHTML = ""; girada = null; guardar(); bloquear(); }
 // Un doble clic no debe saltarse pasos: tras cerrar una capa, el tablero ignora clics un momento.
 let bloqueoHasta = 0;
 function bloquear(){ bloqueoHasta = performance.now() + 700; }
@@ -1559,42 +1810,53 @@ function pasoReloj(){
 }
 function detenerReloj(){ clearInterval(R.id); R.activo = false; R.al = null; }
 function congelarReloj(){ const iba = R.activo; detenerReloj(); if(iba) ponerReloj(R.quedan, R.total, "pausa", ""); }
+// Pausar el reloj es del profesor (un alumno podría pausarlo para pensar).
 function pausarReloj(){
-  if(!R.activo) return;
+  if(!R.activo || !esProfe()) return;
   if(R.pausado){ R.pausado = false; R.fin = performance.now() + R.quedan * 1000; }
   else { R.pausado = true; R.quedan = Math.max(0, (R.fin - performance.now()) / 1000); }
   pasoReloj();
 }
 
-/* ---------- Pregunta: turno, robo y respuesta ---------- */
+/* ---------- Pregunta: turno, robo en cadena y respuesta ---------- */
+// Cada quien toca su respuesta. Las opciones se barajan cada vez que se abre una pregunta (Adrián, 3 dic 2026:
+// alguien de otro equipo le dio la respuesta "porque la acababa de ver"): la letra de la correcta cambia.
+// Fases: lectura → turno → (acierto | comodin | robo → robado | revelada) → Continuar.
 function openQuestion(c, r){
   if(P) return;
   despertarAudio();
-  const cat = CATEGORIES[c], it = cat.items[r];
-  // Si hay remontada pendiente, esta pregunta es la suya (también si se abrió a mano desde el tablero).
+  const it = CATEGORIES[c].items[r];
   const rem = infoRemontada();
-  const eq = rem ? rem.equipo : turn, t = teams[eq];
+  const eq = turn;
   const valor = rem ? Math.max(it.pts, rem.mitad) : it.pts;
-  // ¿Es comodín? (nunca en la remontada; si se cancela la pregunta, el comodín vuelve a quedar pendiente)
+  // ¿Es comodín? (nunca en la remontada; si el profesor cierra la pregunta, el comodín vuelve a quedar pendiente)
   const esComodin = !rem && comodinParaEsta(eq);
-  P = {c, r, equipo:eq, remontada:!!rem, valor, fase:"lectura", tachada:-1, robaron:new Set(), dio:0, agotado:false, desde:performance.now(),
-       comodin:esComodin, objetivoComodin:esComodin ? tomarComodin(eq) : null, mitadComodin:mitad(it.pts), comodinAplicado:null};
-  const optsHtml = it.opts.map((o, k) =>
-    `<button class="opt" id="opt-${k}" onclick="tocarLetra(${k})"><span class="lt">${LETTERS[k]}</span><span class="tx">${escapeHtml(o)}</span></button>`).join("");
-  const puntos = esComodin ? '<span class="m-rem">🃏 Comodín</span>'
-    : `${rem ? '<span class="m-rem">⚡ Remontada</span>' : ""}<span class="m-pts">${valor} pts</span>`;
+  P = {c, r, equipo:eq, remontada:!!rem, valor, fase:"lectura", orden:barajar(it.opts.map((o, k) => k)),
+       tachadas:new Set(), intentos:[], cadena:[], robando:-1, fallosRobo:0, valorRobo:0, ganoRobo:null, respuesta:"", aviso:"",
+       comodin:esComodin, objetivoComodin:esComodin ? tomarComodin(eq) : null, mitadComodin:mitad(it.pts), comodinAplicado:null,
+       desde:performance.now()};
+  guardar();
+  pintarModal();
+  faseLectura();
+}
+function pintarModal(){
+  const cat = CATEGORIES[P.c], it = cat.items[P.r], t = teams[P.equipo];
+  const optsHtml = P.orden.map((o, k) =>
+    `<button class="opt" id="opt-${k}" onclick="tocarLetra(${k})"><span class="lt">${LETTERS[k]}</span><span class="tx">${escapeHtml(it.opts[o])}</span></button>`).join("");
+  const puntos = P.comodin ? '<span class="m-rem">🃏 Comodín</span>'
+    : `${P.remontada ? '<span class="m-rem">⚡ Remontada</span>' : ""}<span class="m-pts">${P.valor} pts</span>`;
   $("modalRoot").innerHTML = `
     <div class="overlay">
-      <div class="modal" style="--tc:${rem ? COLOR_REM : t.color}">
+      <div class="modal" id="pModal" style="--tc:${P.remontada ? COLOR_REM : t.color}">
         <div class="meta">
           <span class="m-tema">${escapeHtml(cat.name)}</span>
           ${puntos}
-          <span class="m-turno"><span class="dot" style="background:${t.color}"></span>Turno de ${escapeHtml(t.name)}</span>
-          <button class="m-cerrar" id="mCerrar" title="Cerrar sin calificar" onclick="cerrarPregunta()">✕</button>
+          <span class="m-turno" id="mTurno"><span class="dot" style="background:${t.color}"></span>Turno de ${escapeHtml(t.name)}</span>
+          <button class="m-cerrar solo-profe" id="mCerrar" title="Modo profesor: cerrar sin calificar" onclick="cerrarPregunta()">✕</button>
         </div>
-        ${esComodin ? `<div class="comodin-nota">🃏 Si aciertan, eligen: sumar ${P.mitadComodin} o quitarle ${COMODIN_QUITA} a otro equipo.</div>` : ""}
+        ${P.comodin ? `<div class="comodin-nota">🃏 Si aciertas, eliges: sumar ${P.mitadComodin} o quitarle ${COMODIN_QUITA} a otro jugador.</div>` : ""}
         <div class="reloj-row">
-          <div class="reloj espera" id="reloj" onclick="pausarReloj()" title="Toca para pausar o seguir"><span class="r-num" id="rNum">${T_TURNO}</span><span class="r-lbl" id="rLbl"></span></div>
+          <div class="reloj espera" id="reloj" onclick="pausarReloj()"><span class="r-num" id="rNum">${T_TURNO}</span><span class="r-lbl" id="rLbl"></span></div>
           <div class="barra" id="barra"><div id="barraIn"></div></div>
         </div>
         <div class="q">${escapeHtml(it.q)}</div>
@@ -1604,14 +1866,44 @@ function openQuestion(c, r){
         <div class="actions" id="actions"></div>
       </div>
     </div>`;
-  faseLectura();
+  P.tachadas.forEach(k => { const o = $("opt-" + k); if(o) o.classList.add("tachada"); });
 }
+// Quién contesta ahora: el del turno o el que roba (cambia el nombre y el color de la pregunta).
+function marcaTurno(i, robo){
+  const m = $("mTurno"), md = $("pModal"), t = teams[i];
+  if(m) m.innerHTML = `<span class="dot" style="background:${t.color}"></span>${robo ? "Roba" : "Turno de"} ${escapeHtml(t.name)}`;
+  if(md) md.style.setProperty("--tc", !robo && P.remontada ? COLOR_REM : t.color);
+}
+function posCorrecta(){ return P.orden.indexOf(CATEGORIES[P.c].items[P.r].correct); }
+function textoOpcion(k){ return CATEGORIES[P.c].items[P.r].opts[P.orden[k]]; }
 function partesPregunta(){
   const it = CATEGORIES[P.c].items[P.r];
-  return [it.q].concat(it.opts.map((o, k) => `Opción ${LETTERS[k]}: ${o}`));
+  return [it.q].concat(P.orden.map((o, k) => P.tachadas.has(k) ? "" : `Opción ${LETTERS[k]}: ${it.opts[o]}`).filter(Boolean));
+}
+function serializarP(){
+  if(!P) return null;
+  const o = Object.assign({}, P, {tachadas:[...P.tachadas]});
+  delete o.desde;
+  return o;
+}
+// Al recargar la página con una pregunta abierta, se reabre como estaba: lo contestado no se borra.
+function restaurarPregunta(a){
+  if(!a || used[key(a.c, a.r)] || !CATEGORIES[a.c] || !CATEGORIES[a.c].items[a.r]) return false;
+  P = Object.assign({}, a, {tachadas:new Set(a.tachadas || []), desde:performance.now()});
+  pintarModal();
+  if(P.fase === "lectura" || P.fase === "turno"){ faseLectura(); return true; }
+  if(P.fase === "robo"){ siguienteRobo("", P.robando - 1); return true; }
+  marcarCorrecta(); mostrarPorQue();
+  if(P.ganoRobo !== null) marcaTurno(P.ganoRobo, true);
+  $("aviso").innerHTML = `<div class="aviso ${P.fase === "revelada" ? "robo" : "bien"}">${escapeHtml(P.aviso || "")}</div>`;
+  ponerReloj(null, 0, "pausa", "");
+  pintarAcciones();
+  return true;
 }
 function faseLectura(){
   P.fase = "lectura";
+  opcionesActivas(true);
+  marcaTurno(P.equipo, false);
   pintarAcciones();
   if(vozActiva()){
     R.quedan = T_TURNO; R.total = T_TURNO;
@@ -1620,65 +1912,161 @@ function faseLectura(){
   } else faseTurno();
 }
 function faseTurno(){
-  P.fase = "turno"; P.agotado = false;
+  P.fase = "turno";
   pintarAcciones();
   iniciarReloj(T_TURNO, "Tiempo para contestar", () => {
     if(!P || P.fase !== "turno") return;
-    P.agotado = true;
     SON.fin();
     ponerReloj(0, T_TURNO, "cero", "¡Se acabó el tiempo!");
-    voz.decir(["¡Tiempo!"], null);
-    pintarAcciones();
+    fallaDueno(-1, "¡Tiempo!");
   });
 }
 function repetir(){
   if(!P) return;
   if(P.fase === "lectura") voz.decir(partesPregunta(), () => { if(P && P.fase === "lectura") faseTurno(); });
-  else if(P.fase === "turno") voz.decir(partesPregunta(), null);
+  else if(P.fase === "turno" || P.fase === "robo") voz.decir(partesPregunta(), null);
 }
 function callarYEmpezar(){ if(!P || P.fase !== "lectura") return; voz.callar(); faseTurno(); }
-function opcionesActivas(si){ document.querySelectorAll("#modalRoot .opt").forEach(b => b.disabled = !si); }
-function marcarCorrecta(){ const it = CATEGORIES[P.c].items[P.r]; $("opt-" + it.correct).classList.add("correct"); opcionesActivas(false); }
+function opcionesActivas(si){ document.querySelectorAll("#modalRoot .opt").forEach((b, k) => b.disabled = !si || (P && P.tachadas.has(k))); }
+function marcarCorrecta(){ const o = $("opt-" + posCorrecta()); if(o) o.classList.add("correct"); opcionesActivas(false); }
 function mostrarPorQue(){ const it = CATEGORIES[P.c].items[P.r]; $("explBox").innerHTML = `<div class="expl"><b>Por qué:</b> ${escapeHtml(it.expl)}</div>`; }
 
 function tocarLetra(k){
-  // En el primer segundo nadie ha contestado: un clic ahí es de la capa anterior.
-  if(!P || (P.fase !== "lectura" && P.fase !== "turno") || k === P.tachada || hace(1200)) return;
-  const it = CATEGORIES[P.c].items[P.r], t = teams[P.equipo];
-  P.respuesta = LETTERS[k];
+  if(!P || P.tachadas.has(k)) return;
+  if(P.fase === "lectura" || P.fase === "turno"){
+    // En el primer segundo nadie ha contestado: un clic ahí es de la capa anterior.
+    if(hace(1200)) return;
+    voz.callar(); congelarReloj();
+    if(k === posCorrecta()) aciertaDueno(k); else fallaDueno(k, "Incorrecto.");
+  } else if(P.fase === "robo"){
+    if(hace(900)) return;   // que el toque del anterior no cuente como del que roba
+    voz.callar(); congelarReloj();
+    if(k === posCorrecta()) aciertaRobo(k); else fallaRobo(k);
+  }
+}
+function noSe(){
+  if(!P || (P.fase !== "lectura" && P.fase !== "turno") || hace(1200)) return;
   voz.callar(); congelarReloj();
-  if(k === it.correct && P.comodin){
-    // Comodín: en vez de los puntos de la casilla, eligen sumar la mitad o quitarle puntos a otro equipo.
+  fallaDueno(-1, `${teams[P.equipo].name} no contestó.`);
+}
+function aciertaDueno(k){
+  const i = P.equipo, t = teams[i];
+  P.respuesta = textoOpcion(k);
+  const ra = anotarRacha(i, true);
+  marcarCorrecta(); mostrarPorQue();
+  SON.bien();
+  if(P.comodin){
+    // Comodín: en vez de los puntos de la casilla, elige sumar la mitad o quitarle puntos a otro jugador.
+    P.intentos.push({jugador:i, valor:P.mitadComodin, contesto:P.respuesta, acerto:true, puntos:0, racha:ra.racha, bono:ra.bono});
     P.fase = "comodin"; P.desde = performance.now();
-    marcarCorrecta(); mostrarPorQue();
-    $("aviso").innerHTML = `<div class="aviso bien">¡Correcto! 🃏 ${escapeHtml(t.name)}, elijan su comodín.</div>`;
-    SON.bien();
-    voz.decir([`¡Correcto! Elijan: sumar ${P.mitadComodin} puntos, o quitarle ${COMODIN_QUITA} a otro equipo.`], null);
+    P.aviso = `¡Correcto! 🃏 ${t.name}, elige tu comodín.`;
+    guardar(); renderScoreboard();
+    $("aviso").innerHTML = `<div class="aviso bien">${escapeHtml(P.aviso)}</div>` + avisoRacha(i, ra);
+    voz.decir([`¡Correcto! Elige: sumar ${P.mitadComodin} puntos, o quitarle ${COMODIN_QUITA} a otro jugador.`].concat(vozRacha(i, ra)), null);
     pintarAcciones();
     return;
   }
-  if(k === it.correct){
-    P.fase = "acierto"; P.dio = P.valor; P.desde = performance.now();
-    t.score += P.valor; guardar(); renderScoreboard();
-    marcarCorrecta(); mostrarPorQue();
-    $("aviso").innerHTML = `<div class="aviso bien">¡Correcto! ${escapeHtml(t.name)} suma ${P.valor} puntos.</div>`;
-    SON.bien();
-    voz.decir([`¡Correcto! ${t.name} suma ${P.valor} puntos.`], null);
-    pintarAcciones();
-  } else {
-    P.tachada = k;
-    $("opt-" + k).classList.add("tachada");
-    SON.mal();
-    faseRobo(P.comodin ? "Incorrecto: se perdió el comodín." : "Incorrecto.");
+  t.score += P.valor;
+  P.intentos.push({jugador:i, valor:P.valor, contesto:P.respuesta, acerto:true, puntos:P.valor, racha:ra.racha, bono:ra.bono});
+  P.fase = "acierto"; P.desde = performance.now();
+  P.aviso = `¡Correcto! ${t.name} suma ${P.valor} puntos.`;
+  guardar(); renderScoreboard();
+  $("aviso").innerHTML = `<div class="aviso bien">${escapeHtml(P.aviso)}</div>` + avisoRacha(i, ra);
+  voz.decir([`¡Correcto! ${t.name} suma ${P.valor} puntos.`].concat(vozRacha(i, ra)), null);
+  pintarAcciones();
+}
+function fallaDueno(k, intro){
+  voz.callar(); detenerReloj();
+  const i = P.equipo;
+  if(k >= 0){ P.tachadas.add(k); const o = $("opt-" + k); if(o) o.classList.add("tachada"); P.respuesta = textoOpcion(k); }
+  else P.respuesta = "Sin respuesta";
+  anotarRacha(i, false);
+  P.intentos.push({jugador:i, valor:P.comodin ? P.mitadComodin : P.valor, contesto:P.respuesta, acerto:false, puntos:0, racha:0, bono:0});
+  SON.mal();
+  renderScoreboard();
+  // El comodín no se roba: si falla, se pierde y se revela la respuesta (así no se asoma su valor).
+  if(P.comodin){ revelarFinal(`${intro} Se perdió el comodín: no se puede robar.`); return; }
+  P.cadena = cadenaRobo(i, P.remontada);
+  P.fallosRobo = 0;
+  P.valorRobo = a25(P.valor / 2);
+  siguienteRobo(intro, -1);
+}
+// Le pasa el robo al siguiente de la cadena, después de la posición "desde".
+function siguienteRobo(intro, desde){
+  const vivas = P.orden.length - P.tachadas.size, pos = desde + 1;
+  const pre = intro ? intro + " " : "";
+  if(vivas < 2 || pos >= P.cadena.length){
+    const porque = !P.cadena.length ? (P.remontada ? "El primer lugar no puede robarla." : "Nadie puede robarla.")
+      : vivas < 2 ? "Ya sólo quedaba la correcta." : "Nadie la robó.";
+    revelarFinal(pre + porque);
+    return;
   }
+  P.robando = pos;
+  const j = P.cadena[pos], tj = teams[j];
+  P.fase = "robo"; P.desde = performance.now();
+  P.aviso = `${pre}¡Roba ${tj.name} por ${P.valorRobo} puntos!`;
+  guardar();
+  opcionesActivas(true);
+  marcaTurno(j, true);
+  $("aviso").innerHTML = `<div class="aviso robo">${escapeHtml(pre)}¡Roba <b>${escapeHtml(tj.name)}</b> por ${P.valorRobo} puntos!</div>`;
+  pintarAcciones();
+  const arrancar = () => {
+    if(!P || P.fase !== "robo" || P.robando !== pos) return;
+    iniciarReloj(T_ROBO, `Tiempo de ${tj.name}`, () => { if(P && P.fase === "robo" && P.robando === pos) pasaRobo(true); }, true);
+  };
+  if(vozActiva()){
+    R.quedan = T_ROBO; R.total = T_ROBO;
+    ponerReloj(T_ROBO, T_ROBO, "espera", "El tiempo empieza al terminar la voz");
+    voz.decir([`${pre}¡Roba ${tj.name}, por ${P.valorRobo} puntos!`], arrancar);
+  } else arrancar();
 }
-function noContesto(){
-  if(!P || (P.fase !== "lectura" && P.fase !== "turno") || hace(1200)) return;
-  P.respuesta = "Sin respuesta";
-  voz.callar(); congelarReloj(); SON.mal();
-  faseRobo(P.comodin ? "Se acabó el tiempo: se perdió el comodín." : "Se acabó el tiempo.");
+function aciertaRobo(k){
+  const j = P.cadena[P.robando], tj = teams[j];
+  const ra = anotarRacha(j, true);
+  tj.score += P.valorRobo;
+  P.intentos.push({jugador:j, valor:P.valorRobo, contesto:textoOpcion(k), acerto:true, puntos:P.valorRobo, racha:ra.racha, bono:ra.bono});
+  P.ganoRobo = j;
+  P.fase = "robado"; P.desde = performance.now();
+  P.aviso = `¡Robada! ${tj.name} suma ${P.valorRobo} puntos.`;
+  guardar(); renderScoreboard();
+  marcarCorrecta(); mostrarPorQue();
+  $("aviso").innerHTML = `<div class="aviso bien">${escapeHtml(P.aviso)}</div>` + avisoRacha(j, ra);
+  ponerReloj(null, 0, "pausa", "");
+  SON.bien();
+  voz.decir([`¡Correcto! ${tj.name} roba ${P.valorRobo} puntos.`].concat(vozRacha(j, ra)), null);
+  pintarAcciones();
 }
-// Aplica la elección del comodín y deja la pregunta lista para "Continuar" (con "Me equivoqué" para deshacer).
+function fallaRobo(k){
+  const j = P.cadena[P.robando];
+  anotarRacha(j, false);
+  P.tachadas.add(k);
+  const o = $("opt-" + k); if(o) o.classList.add("tachada");
+  P.intentos.push({jugador:j, valor:P.valorRobo, contesto:textoOpcion(k), acerto:false, puntos:0, racha:0, bono:0});
+  SON.mal(); renderScoreboard();
+  P.fallosRobo++;
+  P.valorRobo = a25(P.valor * Math.pow(0.5, 1 + P.fallosRobo));
+  siguienteRobo("Incorrecto.", P.robando);
+}
+function pasaRobo(porTiempo){
+  if(!P || P.fase !== "robo") return;
+  if(!porTiempo && hace(900)) return;
+  voz.callar(); detenerReloj();
+  const tj = teams[P.cadena[P.robando]];
+  siguienteRobo(porTiempo ? `Se acabó el tiempo de ${tj.name}.` : `${tj.name} pasa.`, P.robando);
+}
+function revelarFinal(texto){
+  voz.callar(); detenerReloj();
+  P.fase = "revelada"; P.desde = performance.now(); P.aviso = texto;
+  marcaTurno(P.equipo, false);
+  marcarCorrecta(); mostrarPorQue();
+  $("aviso").innerHTML = `<div class="aviso robo">${escapeHtml(texto)}</div>`;
+  ponerReloj(null, 0, "pausa", "");
+  guardar();
+  const k = posCorrecta();
+  voz.decir([`${texto} La respuesta correcta es la opción ${LETTERS[k]}: ${textoOpcion(k)}`], null);
+  pintarAcciones();
+}
+// Aplica la elección del comodín y deja la pregunta lista para "Continuar".
 function usarComodin(tipo, i){
   if(!P || P.fase !== "comodin" || hace(500)) return;
   const t = teams[P.equipo];
@@ -1686,6 +2074,7 @@ function usarComodin(tipo, i){
   if(tipo === "sumar"){
     t.score += P.mitadComodin;
     P.comodinAplicado = {tipo, a:P.equipo, puntos:P.mitadComodin};
+    if(P.intentos[0]) P.intentos[0].puntos = P.mitadComodin;
     texto = `${t.name} suma ${P.mitadComodin} puntos.`;
     SON.bien();
   } else {
@@ -1695,176 +2084,81 @@ function usarComodin(tipo, i){
     texto = `${t.name} le quita ${q} puntos a ${v.name}.`;
     SON.mal();
   }
-  P.fase = "acierto"; P.desde = performance.now();
+  P.fase = "acierto"; P.desde = performance.now(); P.aviso = "🃏 " + texto;
   guardar(); renderScoreboard();
   $("aviso").innerHTML = `<div class="aviso bien">🃏 ${escapeHtml(texto)}</div>`;
   voz.decir([texto], null);
   pintarAcciones();
 }
-function faseRobo(intro){
-  // Si nadie puede robar (dos equipos y es la remontada del último), se revela y ya.
-  if(!robadores().length){ revelarSinRobo(intro); return; }
-  P.fase = "robo"; P.desde = performance.now(); P.podian = robadores().length;
-  opcionesActivas(false);
-  const sinPrimero = P.remontada ? " El primer lugar no participa: es la remontada." : "";
-  $("aviso").innerHTML = `<div class="aviso robo">${P.comodin ? "Se perdió el comodín. " : ""}¡Robo! Los demás equipos escriben su letra en la hoja. Cuando el reloj llegue a cero, todos la levantan a la vez.${sinPrimero}</div>`;
-  pintarAcciones();
-  const arrancar = () => {
-    if(!P || P.fase !== "robo") return;
-    iniciarReloj(T_ROBO, "Robo: escriban su letra", () => { if(P && P.fase === "robo") faseArriba(); }, true);
-  };
-  if(vozActiva()){
-    R.quedan = T_ROBO; R.total = T_ROBO;
-    ponerReloj(T_ROBO, T_ROBO, "espera", "Robo: el tiempo empieza al terminar la voz");
-    voz.decir([`${intro} ¡Robo! Los demás equipos${P.remontada ? ", menos el primer lugar," : ""} escriban su letra.`], arrancar);
-  } else arrancar();
-}
-function revelarSinRobo(intro){
-  detenerReloj();
-  P.fase = "revelada"; P.desde = performance.now();
-  const it = CATEGORIES[P.c].items[P.r];
-  marcarCorrecta(); mostrarPorQue();
-  const porque = P.comodin ? "El comodín no se puede robar." : "Nadie puede robarla: los demás equipos van en primer lugar.";
-  $("aviso").innerHTML = `<div class="aviso robo">${escapeHtml(intro)} ${porque}</div>`;
-  voz.decir([`${intro} La respuesta correcta es la opción ${LETTERS[it.correct]}: ${it.opts[it.correct]}`], null);
-  pintarAcciones();
-}
-function faseArriba(){
-  if(!P || P.fase !== "robo" || hace(700)) return;
-  detenerReloj();
-  P.fase = "arriba"; P.desde = performance.now();
-  SON.arriba();
-  voz.decir(["¡Arriba!"], null);
-  ponerReloj(0, T_ROBO, "cero", "¡Hojas en alto!");
-  $("aviso").innerHTML = `<div class="aviso arriba">¡ARRIBA LAS HOJAS!</div>`;
-  pintarAcciones();
-}
-function revelar(){
-  if(!P || P.fase !== "arriba" || hace(700)) return;
-  voz.callar(); detenerReloj();
-  P.fase = "revelada"; P.desde = performance.now();
-  const it = CATEGORIES[P.c].items[P.r];
-  marcarCorrecta(); mostrarPorQue();
-  $("aviso").innerHTML = "";
-  ponerReloj(null, 0, "pausa", "");
-  voz.decir([`La respuesta correcta es la opción ${LETTERS[it.correct]}: ${it.opts[it.correct]}`], null);
-  pintarAcciones();
-}
-function alternarRobo(i){
-  if(!P || P.fase !== "revelada") return;
-  if(P.robaron.has(i)) P.robaron.delete(i); else P.robaron.add(i);
-  pintarAcciones();
-}
-function confirmarRobo(){
-  if(!P || P.fase !== "revelada" || hace(500)) return;
-  const m = mitad(P.valor), lista = [...P.robaron];
-  lista.forEach(i => teams[i].score += m);
-  terminarPregunta(Object.assign({turno:P.equipo, acerto:false, robaron:lista}, P.comodin ? {comodin:{perdido:true}} : {}));
-}
 function continuar(){
-  if(!P || P.fase !== "acierto" || hace(500)) return;
-  terminarPregunta(Object.assign({turno:P.equipo, acerto:true, robaron:[]}, P.comodinAplicado ? {comodin:P.comodinAplicado} : {}));
+  if(!P || !["acierto","robado","revelada"].includes(P.fase) || hace(500)) return;
+  terminarPregunta();
 }
-function deshacer(){
-  if(!P || !["acierto","robo","arriba","comodin"].includes(P.fase)) return;
+function terminarPregunta(){
   voz.callar(); detenerReloj();
-  const it = CATEGORIES[P.c].items[P.r];
-  if(P.fase === "acierto" && P.dio){ teams[P.equipo].score -= P.dio; P.dio = 0; }
-  if(P.comodinAplicado){
-    const d = P.comodinAplicado;
-    teams[d.a].score += d.tipo === "sumar" ? -d.puntos : d.puntos;
-    P.comodinAplicado = null;
-  }
-  guardar(); renderScoreboard();
-  if(P.tachada >= 0){ const o = $("opt-" + P.tachada); if(o) o.classList.remove("tachada"); P.tachada = -1; }
-  const oc = $("opt-" + it.correct); if(oc) oc.classList.remove("correct");
-  $("explBox").innerHTML = ""; $("aviso").innerHTML = "";
-  opcionesActivas(true);
-  P.fase = "turno"; P.agotado = false; P.desde = performance.now() - 2000; P.respuesta = null; P.podian = 0;
-  ponerReloj(null, 0, "pausa", "Reloj detenido: toca la letra que dijo el equipo");
-  pintarAcciones();
-}
-function terminarPregunta(reg){
-  voz.callar(); detenerReloj();
-  registrarEnHoja(filaPregunta(P.c, P.r, {id:partidaId + "-" + (usadas() + 1),
-    tipo:P.remontada ? "Remontada" : P.comodin ? "Comodín" : "Normal", equipo:teams[P.equipo].name,
-    contesto:P.respuesta || "", acerto:reg.acerto ? 1 : 0, robaron:(reg.robaron || []).length, podian:P.podian || 0}));
+  const n = usadas() + 1;
+  const tipo = P.remontada ? "Remontada" : P.comodin ? "Comodín" : "Normal";
+  const robo = P.ganoRobo !== null ? {jugador:P.ganoRobo, puntos:P.valorRobo} : null;
+  registrarEnHoja({evento:"pregunta", id:partidaId + "-" + n, n,
+    filas:filasPregunta(P.c, P.r, n, tipo, P.intentos, {robaron:robo ? 1 : 0, podian:Math.max(0, P.intentos.length - 1)})});
   const rondaAntes = ronda().n;
-  used[key(P.c, P.r)] = reg;
-  const fueRemontada = P.remontada, eq = P.equipo;
-  P = null;
+  used[key(P.c, P.r)] = Object.assign({turno:P.equipo, acerto:!!(P.intentos[0] && P.intentos[0].acerto), robo},
+    P.comodinAplicado ? {comodin:P.comodinAplicado} : P.comodin ? {comodin:{perdido:true}} : {});
+  if(P.remontada) gastarRemontada(P.equipo);
+  P = null; girada = null;
   $("modalRoot").innerHTML = "";
   bloquear();
-  let anuncio = false;
-  if(fueRemontada){
-    // La remontada se juega fuera de la rotación: el turno sigue donde iba,
-    // salvo que le tocara justo a ese equipo (entonces ya usó su turno).
-    remontada.pendientes = remontada.pendientes.filter(i => i !== eq);
-    remontada.jugaron.push(eq);
-    if(eq === turn) turn = (turn + 1) % teams.length;
-  } else {
-    turn = (turn + 1) % teams.length;
-    anuncio = revisarRemontada();
-  }
+  // El turno siempre sigue en orden (también después de una remontada).
+  turn = (turn + 1) % teams.length;
+  ajustarTurno();
+  const anuncio = revisarRemontada();
   guardar(); renderAll();
   if(juegoTerminado()){ setTimeout(terminarJuego, 350); return; }
   const ro = ronda(), avisos = [];
   if(ro.n === ro.de && rondaAntes < ro.de){ toast("🏁 ¡Última ronda!"); avisos.push("¡Última ronda!"); }
   if(anuncio){
-    const nombres = remontada.pendientes.map(i => teams[i].name).join(" y ");
-    toast(`⚡ ¡Remontada para ${nombres}!`);
-    avisos.push(`¡Remontada! ${nombres} va en último lugar y juega ahora una pregunta que vale más.`);
+    const nm = teams[turn].name;
+    setTimeout(() => toast(`⚡ ¡Remontada para ${nm}!`), avisos.length ? 700 : 0);
+    avisos.push(`¡Remontada! ${nm} va en último lugar: su pregunta vale más.`);
   }
   if(avisos.length){ SON.arriba(); voz.decir(avisos, null); }
 }
 function cerrarPregunta(){
-  if(!P || (P.fase !== "lectura" && P.fase !== "turno")) return;
+  if(!esProfe() || !P || (P.fase !== "lectura" && P.fase !== "turno")) return;
   if(!confirm("¿Cerrar sin calificar? La casilla queda libre y el turno no cambia.")) return;
   voz.callar(); detenerReloj();
   if(P.comodin && P.objetivoComodin != null){   // el comodín no se gasta
     comodin.objetivos.push(P.objetivoComodin);
     const k = comodin.jugados.lastIndexOf(P.equipo); if(k >= 0) comodin.jugados.splice(k, 1);
   }
-  P = null; $("modalRoot").innerHTML = "";
-  bloquear(); renderAll();
+  P = null; girada = null; $("modalRoot").innerHTML = "";
+  guardar(); bloquear(); renderAll();
 }
 function pintarAcciones(){
   if(!P) return;
   const a = $("actions"), t = teams[P.equipo];
   const x = $("mCerrar"); if(x) x.classList.toggle("hide", !(P.fase === "lectura" || P.fase === "turno"));
   // Ya resuelta la pregunta, el reloj sobra: se esconde para que quepan los botones.
-  const resuelta = P.fase === "acierto" || P.fase === "revelada" || P.fase === "comodin";
+  const resuelta = ["acierto","robado","revelada","comodin"].includes(P.fase);
   const fr = document.querySelector("#modalRoot .reloj-row"); if(fr) fr.classList.toggle("hide", resuelta);
+  const rep = vozActiva() ? `<button class="btn btn-line" onclick="repetir()">🔊 Repetir</button>` : "";
   let h = "";
   if(P.fase === "lectura" || P.fase === "turno"){
-    h = `<p class="pista">Toca la letra que diga <b>${escapeHtml(t.name)}</b>.</p>`
-      + (vozActiva() ? `<button class="btn btn-line" onclick="repetir()">🔊 Repetir</button>` : "")
+    h = `<p class="pista"><b>${escapeHtml(t.name)}</b>, toca tu respuesta.</p>` + rep
       + (P.fase === "lectura" && vozActiva() ? `<button class="btn btn-line" onclick="callarYEmpezar()">Callar y empezar el tiempo</button>` : "")
-      + `<button class="btn ${P.agotado ? "btn-warn pulso" : "btn-line"}" onclick="noContesto()">${P.agotado ? "Se acabó el tiempo: abrir el robo" : "No contestó: abrir el robo"}</button>`;
+      + `<button class="btn btn-line" onclick="noSe()">${P.comodin ? "No sé" : "No sé: que roben"}</button>`;
+  } else if(P.fase === "robo"){
+    const tj = teams[P.cadena[P.robando]];
+    h = `<p class="pista"><b>${escapeHtml(tj.name)}</b>: toca tu respuesta por ${P.valorRobo} puntos o pasa. Pasar no rompe tu racha; fallar, sí.</p>` + rep
+      + `<button class="btn btn-dark" onclick="pasaRobo(false)">Paso</button>`;
   } else if(P.fase === "comodin"){
     const otros = teams.map((e, i) => ({e, i})).filter(o => o.i !== P.equipo);
-    h = `<div class="award-label">🃏 Elijan una:</div>
+    h = `<div class="award-label">🃏 Elige una:</div>
       <div class="award"><button class="confirmar" style="margin-left:0" onclick="usarComodin('sumar')">Sumar ${P.mitadComodin} a ${escapeHtml(t.name)}</button></div>
       <div class="award-label">o quitarle ${COMODIN_QUITA} a:</div>
-      <div class="award">${otros.map(o => `<button style="--c:${o.e.color}" onclick="usarComodin('quitar', ${o.i})">${escapeHtml(o.e.name)} <small>(${o.e.score})</small></button>`).join("")}</div>
-      <button class="btn btn-line" onclick="deshacer()">↩ Me equivoqué de letra</button>`;
-  } else if(P.fase === "acierto"){
-    h = `<button class="btn btn-dark btn-big" onclick="continuar()">Continuar ▸</button>
-      <button class="btn btn-line" onclick="deshacer()">↩ Me equivoqué de letra</button>`;
-  } else if(P.fase === "robo"){
-    h = `<button class="btn btn-dark" onclick="faseArriba()">¡Arriba ya!</button>
-      <button class="btn btn-line" onclick="deshacer()">↩ Me equivoqué de letra</button>`;
-  } else if(P.fase === "arriba"){
-    h = `<button class="btn btn-dark btn-big" onclick="revelar()">Revelar la respuesta</button>
-      <button class="btn btn-line" onclick="deshacer()">↩ Me equivoqué de letra</button>`;
-  } else if(P.fase === "revelada"){
-    const m = mitad(P.valor), n = P.robaron.size;
-    const otros = robadores().map(i => ({e:teams[i], i}));
-    h = !otros.length
-      ? `<div class="award"><button class="confirmar" onclick="confirmarRobo()">Continuar ▸</button></div>`
-      : `<div class="award-label">¿Qué equipos tenían la letra correcta en la hoja? Cada uno suma ${m}.${P.remontada ? " El primer lugar no puede robar la remontada." : ""}</div>
-      <div class="award">${otros.map(o => `<button class="${P.robaron.has(o.i) ? "on" : ""}" style="--c:${o.e.color}" onclick="alternarRobo(${o.i})">${escapeHtml(o.e.name)}</button>`).join("")}
-      <button class="confirmar" onclick="confirmarRobo()">${n ? `Dar ${m} a ${n === 1 ? "1 equipo" : n + " equipos"} ▸` : "Nadie la tenía ▸"}</button></div>`;
+      <div class="award">${otros.map(o => `<button style="--c:${o.e.color}" onclick="usarComodin('quitar', ${o.i})">${escapeHtml(o.e.name)} <small>(${o.e.score})</small></button>`).join("")}</div>`;
+  } else {
+    h = `<button class="btn btn-dark btn-big" onclick="continuar()">Continuar ▸</button>`;
   }
   a.innerHTML = h;
   if(resuelta){ const md = document.querySelector("#modalRoot .modal"); if(md) md.scrollTop = md.scrollHeight; }
@@ -1872,13 +2166,15 @@ function pintarAcciones(){
 
 /* ---------- Muerte súbita ---------- */
 // Al final (o al terminar ya en la última ronda): si el 1.º y el 2.º están a DUELO_MAX o menos y el 3.º quedó a
-// DUELO_TERCERO o más del 2.º, los dos contestan la misma pregunta en su hoja, a la vez. Si sólo uno acierta,
-// suma DUELO_PREMIO (más que DUELO_MAX: siempre queda primero). Si los dos aciertan o fallan, otra pregunta.
+// DUELO_TERCERO o más del 2.º. Desde el 3 dic 2026 va como penales, sin hojas ni árbitro: en cada ronda, cada uno
+// contesta su propia pregunta en el dispositivo, sin robo. Si uno acierta y el otro falla, el que acertó suma
+// DUELO_PREMIO (más que DUELO_MAX: siempre queda primero). Si los dos aciertan o los dos fallan, otra ronda. Si se
+// acaban las preguntas, quedan como estaban.
 function parDuelo(){
-  if(teams.length < 2 || (duelo && duelo.hecho) || !libres().length) return null;
+  if(teams.length < 2 || (duelo && duelo.hecho) || libres().length < 2) return null;
   const ro = ronda();
   if(!juegoTerminado() && ro.n < ro.de) return null;   // sólo si llegaron a la última ronda
-  const orden = teams.map((t, i) => i).sort((x, y) => teams[y].score - teams[x].score);
+  const orden = teams.map((t, i) => i).sort((x, y) => teams[y].score - teams[x].score || x - y);
   const s = i => teams[i].score;
   const [a, b, c] = orden;
   if(s(a) - s(b) > DUELO_MAX) return null;
@@ -1886,7 +2182,13 @@ function parDuelo(){
   return {a, b};
 }
 function terminarJuego(){
-  if(P || D) return;
+  if(P || D || $("ruletaRoot").innerHTML.trim()) return;
+  if(finalizada){ showResults(); return; }
+  if(!juegoTerminado()){
+    // Terminar antes es del profesor.
+    if(!esProfe() || !confirm("¿Terminar el juego ahora? Se arma la constancia con los puntos que llevan.")) return;
+  }
+  if(duelo && !duelo.hecho && duelo.a !== undefined){ abrirPreguntaDuelo(duelo.turno === undefined ? duelo.a : duelo.turno); return; }
   const par = parDuelo();
   if(par) ofrecerDuelo(par); else showResults();
 }
@@ -1899,40 +2201,48 @@ function ofrecerDuelo(par){
         <div class="duelo-icono">⚔️</div>
         <h2>¡Muerte súbita!</h2>
         <p class="gana"><span style="color:${A.color}">${escapeHtml(A.name)}</span> y <span style="color:${B.color}">${escapeHtml(B.name)}</span> ${dif ? `están a ${dif} puntos` : "están empatados"}.</p>
-        <p class="duelo-reglas">Los dos contestan la misma pregunta en su hoja, a la vez. Si sólo uno acierta, suma ${DUELO_PREMIO} y se queda con el primer lugar. Si los dos aciertan o los dos fallan, va otra pregunta.</p>
+        <p class="duelo-reglas">Como penales: en cada ronda, primero ${escapeHtml(A.name)} y luego ${escapeHtml(B.name)} contestan cada quien su propia pregunta, sin robo. Si uno acierta y el otro falla, el que acertó suma ${DUELO_PREMIO} y se queda con el primer lugar. Si los dos aciertan o los dos fallan, otra ronda.</p>
         <div class="fila centro">
           <button class="btn btn-gold btn-big" onclick="empezarDuelo(${par.a}, ${par.b})">⚔️ Empezar la muerte súbita</button>
-          <button class="btn btn-ghost" onclick="saltarDuelo()">Ver resultados sin duelo</button>
+          <button class="btn btn-ghost solo-profe" onclick="saltarDuelo()">Ver resultados sin duelo</button>
         </div>
       </div>
     </div>`;
   SON.arriba();
   voz.decir([`¡Muerte súbita entre ${A.name} y ${B.name}!`], null);
 }
-function saltarDuelo(){ duelo = {hecho:true, ganador:null, omitido:true}; guardar(); showResults(); }
+function saltarDuelo(){ if(!esProfe()) return; duelo = {hecho:true, ganador:null, omitido:true}; guardar(); showResults(); }
 function empezarDuelo(a, b){
-  duelo = {hecho:false, ganador:null, a, b, preguntas:0};
+  if(D) return;
+  duelo = {hecho:false, ganador:null, a, b, ronda:1, res:{}, turno:a, pendiente:null};
   guardar();
-  abrirPreguntaDuelo();
+  abrirPreguntaDuelo(a);
 }
-function abrirPreguntaDuelo(){
-  const libresAhora = libres();
-  if(!libresAhora.length){ finDuelo(null, "Ya no quedan preguntas: se quedan como están."); return; }
-  const x = libresAhora[Math.floor(Math.random() * libresAhora.length)];
-  const cat = CATEGORIES[x.c], it = cat.items[x.r], A = teams[duelo.a], B = teams[duelo.b];
-  duelo.preguntas++;
-  D = {c:x.c, r:x.r, fase:"lectura", tenian:new Set(), desde:performance.now()};
-  const optsHtml = it.opts.map((o, k) => `<button class="opt" id="opt-${k}" disabled><span class="lt">${LETTERS[k]}</span><span class="tx">${escapeHtml(o)}</span></button>`).join("");
+function abrirPreguntaDuelo(quien){
+  cerrarTodo();
+  const L = libres();
+  // Cada ronda necesita dos preguntas: si no alcanzan, se queda como está.
+  if(L.length < (quien === duelo.a ? 2 : 1)){ finDuelo(null, "Se acabaron las preguntas: la muerte súbita quedó sin ganador."); return; }
+  const x = L[Math.floor(Math.random() * L.length)];
+  D = {c:x.c, r:x.r, quien, orden:barajar(CATEGORIES[x.c].items[x.r].opts.map((o, k) => k)), fase:"lectura", acerto:null, respuesta:"", aviso:"", desde:performance.now()};
+  duelo.turno = quien;
+  guardar();
+  pintarModalDuelo();
+  leerDuelo();
+}
+function pintarModalDuelo(){
+  const cat = CATEGORIES[D.c], it = cat.items[D.r], t = teams[D.quien];
+  const optsHtml = D.orden.map((o, k) => `<button class="opt" id="opt-${k}" onclick="tocarDuelo(${k})"><span class="lt">${LETTERS[k]}</span><span class="tx">${escapeHtml(it.opts[o])}</span></button>`).join("");
   $("modalRoot").innerHTML = `
     <div class="overlay">
-      <div class="modal" style="--tc:#e0b13a">
+      <div class="modal" style="--tc:${t.color}">
         <div class="meta">
           <span class="m-tema">${escapeHtml(cat.name)}</span>
-          <span class="m-rem">⚔️ Muerte súbita · pregunta ${duelo.preguntas}</span>
-          <span class="m-turno"><span class="dot" style="background:${A.color}"></span>${escapeHtml(A.name)} vs <span class="dot" style="background:${B.color}"></span>${escapeHtml(B.name)}</span>
+          <span class="m-rem">⚔️ Muerte súbita · ronda ${duelo.ronda}</span>
+          <span class="m-turno"><span class="dot" style="background:${t.color}"></span>Contesta ${escapeHtml(t.name)}</span>
         </div>
         <div class="reloj-row">
-          <div class="reloj espera" id="reloj" onclick="pausarReloj()" title="Toca para pausar o seguir"><span class="r-num" id="rNum">${T_TURNO}</span><span class="r-lbl" id="rLbl"></span></div>
+          <div class="reloj espera" id="reloj" onclick="pausarReloj()"><span class="r-num" id="rNum">${T_TURNO}</span><span class="r-lbl" id="rLbl"></span></div>
           <div class="barra" id="barra"><div id="barraIn"></div></div>
         </div>
         <div class="q">${escapeHtml(it.q)}</div>
@@ -1942,111 +2252,163 @@ function abrirPreguntaDuelo(){
         <div class="actions" id="actions"></div>
       </div>
     </div>`;
+}
+function leerDuelo(){
+  D.fase = "lectura"; D.desde = performance.now();
+  pintarDuelo();
+  const it = CATEGORIES[D.c].items[D.r];
   const tiempo = () => {
     if(!D || D.fase !== "lectura") return;
     D.fase = "tiempo"; pintarDuelo();
-    iniciarReloj(T_TURNO, "Escriban su letra en la hoja", () => { if(D && D.fase === "tiempo") arribaDuelo(); });
+    iniciarReloj(T_TURNO, "Tiempo para contestar", () => { if(D && D.fase === "tiempo"){ SON.fin(); resolverDuelo(-1); } });
   };
-  pintarDuelo();
   if(vozActiva()){
+    R.quedan = T_TURNO; R.total = T_TURNO;
     ponerReloj(T_TURNO, T_TURNO, "espera", "Leyendo… el tiempo empieza al terminar");
-    voz.decir([it.q].concat(it.opts.map((o, k) => `Opción ${LETTERS[k]}: ${o}`)), tiempo);
+    voz.decir([`${teams[D.quien].name}.`, it.q].concat(D.orden.map((o, k) => `Opción ${LETTERS[k]}: ${it.opts[o]}`)), tiempo);
   } else tiempo();
 }
-function arribaDuelo(){
-  if(!D || (D.fase !== "tiempo" && D.fase !== "lectura") || performance.now() - D.desde < 1200) return;
-  voz.callar(); detenerReloj();
-  D.fase = "arriba"; D.desde = performance.now();
-  SON.arriba(); voz.decir(["¡Arriba!"], null);
-  ponerReloj(0, T_TURNO, "cero", "¡Hojas en alto!");
-  $("aviso").innerHTML = `<div class="aviso arriba">¡ARRIBA LAS HOJAS!</div>`;
-  pintarDuelo();
+function tocarDuelo(k){
+  if(!D || (D.fase !== "lectura" && D.fase !== "tiempo") || performance.now() - D.desde < 1200) return;
+  resolverDuelo(k);
 }
-function revelarDuelo(){
-  if(!D || D.fase !== "arriba" || performance.now() - D.desde < 700) return;
+function marcarDuelo(k){
   const it = CATEGORIES[D.c].items[D.r];
-  D.fase = "revelada"; D.desde = performance.now();
-  $("opt-" + it.correct).classList.add("correct");
+  if(k >= 0 && D.orden[k] !== it.correct){ const o = $("opt-" + k); if(o) o.classList.add("tachada"); }
+  const oc = $("opt-" + D.orden.indexOf(it.correct)); if(oc) oc.classList.add("correct");
+  document.querySelectorAll("#modalRoot .opt").forEach(b => b.disabled = true);
   $("explBox").innerHTML = `<div class="expl"><b>Por qué:</b> ${escapeHtml(it.expl)}</div>`;
-  $("aviso").innerHTML = "";
-  voz.decir([`La respuesta correcta es la opción ${LETTERS[it.correct]}: ${it.opts[it.correct]}`], null);
+  $("aviso").innerHTML = `<div class="aviso ${D.acerto ? "bien" : "robo"}">${escapeHtml(D.aviso)}</div>`;
+  ponerReloj(null, 0, "pausa", "");
+}
+function resolverDuelo(k){
+  voz.callar(); detenerReloj();
+  const it = CATEGORIES[D.c].items[D.r], t = teams[D.quien];
+  const ok = k >= 0 && D.orden[k] === it.correct;
+  D.acerto = ok; D.k = k; D.respuesta = k >= 0 ? it.opts[D.orden[k]] : "Sin respuesta";
+  D.fase = "resuelta"; D.desde = performance.now();
+  const esA = D.quien === duelo.a, n = usadas() + 1;
+  registrarEnHoja({evento:"pregunta", id:partidaId + "-d" + duelo.ronda + (esA ? "a" : "b"), n,
+    filas:[{n, tipo:"Muerte súbita", tema:CATEGORIES[D.c].name, valor:DUELO_PREMIO, pregunta:it.q.slice(0, 400), correcta:it.opts[it.correct],
+      jugador:t.name, contesto:D.respuesta, acerto:ok ? 1 : 0, puntos:0, racha:t.racha || 0, bono:0}]});
+  used[key(D.c, D.r)] = {turno:-1, jugador:D.quien, acerto:ok, duelo:true};
+  duelo.res[D.quien] = ok;
+  if(esA){
+    duelo.turno = duelo.b;
+    D.aviso = `${t.name} ${ok ? "acertó" : "falló"}. Sigue ${teams[duelo.b].name}.`;
+  } else {
+    const ra = !!duelo.res[duelo.a], rb = ok;
+    duelo.pendiente = ra !== rb ? (ra ? duelo.a : duelo.b) : null;
+    D.aviso = `${teams[duelo.a].name} ${ra ? "acertó" : "falló"} y ${t.name} ${rb ? "acertó" : "falló"}: `
+      + (duelo.pendiente !== null ? `¡gana ${teams[duelo.pendiente].name}!` : "otra ronda.");
+  }
+  guardar();
+  marcarDuelo(k);
+  ok ? SON.bien() : SON.mal();
+  const kc = D.orden.indexOf(it.correct);
+  voz.decir([`${ok ? "¡Correcto!" : `La respuesta correcta es la opción ${LETTERS[kc]}: ${it.opts[it.correct]}.`} ${D.aviso}`], null);
   pintarDuelo();
 }
-function alternarDuelo(i){ if(!D || D.fase !== "revelada") return; if(D.tenian.has(i)) D.tenian.delete(i); else D.tenian.add(i); pintarDuelo(); }
-function confirmarDuelo(){
-  if(!D || D.fase !== "revelada" || performance.now() - D.desde < 500) return;
-  const ganadores = [...D.tenian];
-  // Cada equipo del duelo es una fila en la hoja (los dos contestaron la misma pregunta).
-  [duelo.a, duelo.b].forEach((i, k) => registrarEnHoja(filaPregunta(D.c, D.r, {id:partidaId + "-" + (usadas() + 1) + (k ? "b" : "a"),
-    tipo:"Muerte súbita", equipo:teams[i].name, contesto:"En la hoja", acerto:D.tenian.has(i) ? 1 : 0, robaron:0, podian:0})));
-  used[key(D.c, D.r)] = {turno:-1, acerto:false, robaron:ganadores, duelo:true};
-  D = null; voz.callar(); detenerReloj();
-  if(ganadores.length === 1){
-    const g = ganadores[0];
+function seguirDuelo(){
+  if(!D || D.fase !== "resuelta" || performance.now() - D.desde < 500) return;
+  const esA = D.quien === duelo.a;
+  D = null;
+  if(esA){ abrirPreguntaDuelo(duelo.b); return; }
+  if(duelo.pendiente !== null && duelo.pendiente !== undefined){
+    const g = duelo.pendiente;
     teams[g].score += DUELO_PREMIO;
     finDuelo(g, `${teams[g].name} gana la muerte súbita y suma ${DUELO_PREMIO}.`);
-  } else {
-    toast(ganadores.length ? "⚔️ Los dos acertaron: otra pregunta" : "⚔️ Los dos fallaron: otra pregunta");
-    voz.decir([ganadores.length ? "Los dos acertaron. Otra pregunta." : "Los dos fallaron. Otra pregunta."], null);
-    guardar(); renderAll();
-    setTimeout(abrirPreguntaDuelo, 1600);
+    return;
   }
+  duelo.ronda++; duelo.res = {}; duelo.turno = duelo.a; duelo.pendiente = null;
+  guardar();
+  toast("⚔️ Otra ronda");
+  abrirPreguntaDuelo(duelo.a);
 }
-function finDuelo(ganador, texto){
-  duelo.hecho = true; duelo.ganador = ganador; duelo.texto = texto;
-  D = null; guardar(); renderAll();
-  if(ganador !== null) toast("⚔️ " + texto);
-  showResults();
+function restaurarDuelo(d){
+  if(!d || !CATEGORIES[d.c] || !CATEGORIES[d.c].items[d.r]){ D = null; terminarJuego(); return; }
+  D = Object.assign({}, d, {desde:performance.now()});
+  pintarModalDuelo();
+  if(D.fase === "resuelta"){ marcarDuelo(D.k === undefined ? -1 : D.k); pintarDuelo(); }
+  else leerDuelo();
 }
 function pintarDuelo(){
   if(!D) return;
-  const a = $("actions"), A = teams[duelo.a], B = teams[duelo.b];
-  const fr = document.querySelector("#modalRoot .reloj-row"); if(fr) fr.classList.toggle("hide", D.fase === "revelada");
+  const a = $("actions");
+  const fr = document.querySelector("#modalRoot .reloj-row"); if(fr) fr.classList.toggle("hide", D.fase === "resuelta");
   let h = "";
   if(D.fase === "lectura" || D.fase === "tiempo"){
-    h = `<p class="pista">Los dos equipos escriben su letra en la hoja; al llegar a cero, la levantan a la vez.</p>
-      <button class="btn btn-dark" onclick="arribaDuelo()">¡Arriba ya!</button>`;
-  } else if(D.fase === "arriba"){
-    h = `<button class="btn btn-dark btn-big" onclick="revelarDuelo()">Revelar la respuesta</button>`;
-  } else if(D.fase === "revelada"){
-    h = `<div class="award-label">¿Quién tenía la letra correcta en la hoja?</div>
-      <div class="award">${[duelo.a, duelo.b].map(i => `<button class="${D.tenian.has(i) ? "on" : ""}" style="--c:${teams[i].color}" onclick="alternarDuelo(${i})">${escapeHtml(teams[i].name)}</button>`).join("")}
-      <button class="confirmar" onclick="confirmarDuelo()">${D.tenian.size === 1 ? `Gana ${escapeHtml(teams[[...D.tenian][0]].name)} ▸` : "Otra pregunta ▸"}</button></div>`;
+    h = `<p class="pista"><b>${escapeHtml(teams[D.quien].name)}</b>, toca tu respuesta. En la muerte súbita no hay robo.</p>`;
+  } else {
+    const esA = D.quien === duelo.a;
+    const txt = esA ? `Sigue ${escapeHtml(teams[duelo.b].name)} ▸` : (duelo.pendiente !== null && duelo.pendiente !== undefined) ? "Ver la constancia ▸" : "Otra ronda ▸";
+    h = `<button class="btn btn-dark btn-big" onclick="seguirDuelo()">${txt}</button>`;
   }
-  h += `<button class="btn btn-line" onclick="finDuelo(null, 'La muerte súbita terminó sin ganador.')">Terminar sin ganador</button>`;
+  h += `<button class="btn btn-line solo-profe" onclick="dueloSinGanador()">Terminar sin ganador</button>`;
   a.innerHTML = h;
-  if(D.fase === "revelada"){ const md = document.querySelector("#modalRoot .modal"); if(md) md.scrollTop = md.scrollHeight; }
+  if(D.fase === "resuelta"){ const md = document.querySelector("#modalRoot .modal"); if(md) md.scrollTop = md.scrollHeight; }
+}
+function dueloSinGanador(){ if(!esProfe()) return; finDuelo(null, "La muerte súbita terminó sin ganador."); }
+function finDuelo(ganador, texto){
+  duelo.hecho = true; duelo.ganador = ganador; duelo.texto = texto;
+  D = null; voz.callar(); detenerReloj();
+  guardar(); renderAll();
+  if(ganador !== null) toast("⚔️ " + texto);
+  showResults();
 }
 
-/* ---------- Resultados ---------- */
+/* ---------- Resultados y constancia ---------- */
 function closeModal(){ $("modalRoot").innerHTML = ""; }
-function seguirJugando(){ voz.callar(); closeModal(); }
-// Temas con más errores: de cada pregunta jugada, si el equipo que la contestó acertó (en la muerte súbita, cada equipo).
+// Temas con más errores: de cada pregunta jugada, si el que la contestó en su turno acertó.
 function temasDificiles(){
   const t = {};
   Object.keys(used).forEach(k => {
     const u = used[k], c = Number(k.split("-")[0]);
     t[c] = t[c] || {n:0, ok:0};
-    if(u.duelo){ t[c].n += 2; t[c].ok += (u.robaron || []).length; }
-    else { t[c].n++; if(u.acerto) t[c].ok++; }
+    t[c].n++; if(u.acerto) t[c].ok++;
   });
   return Object.keys(t).map(c => ({tema:CATEGORIES[c].name, n:t[c].n, ok:t[c].ok, pct:t[c].ok / t[c].n}))
     .filter(x => x.n).sort((x, y) => x.pct - y.pct || y.n - x.n);
 }
+// Códigos de la constancia: uno de participación, igual para todos los de la partida, y uno propio para cada
+// lugar con décimas. Salen de la partida, el nombre, el lugar y los puntos (se pueden recalcular) y van a la hoja
+// (pestaña Constancias), donde el profesor los busca al revisar las capturas de Academic.
+function cyrb53(str){
+  let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+  for(let i = 0, ch; i < str.length; i++){ ch = str.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507); h1 ^= Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507); h2 ^= Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return 4294967296 * (2097151 & h2) + (h1 >>> 0);
+}
+const ALFABETO = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";   // sin I, O, 0 ni 1
+function codigo6(texto){
+  let h = cyrb53(SAL_CODIGOS + "|" + texto), s = "";
+  for(let k = 0; k < 6; k++){ s += ALFABETO[h % 32]; h = Math.floor(h / 32); }
+  return s.slice(0, 3) + "-" + s.slice(3);
+}
+function codigoParticipacion(){ return codigo6([partidaId, CLAVE, normal(grupo), "participacion"].join("|")); }
+function codigoLugar(i, lugar){ return codigo6([partidaId, CLAVE, normal(teams[i].name), lugar, teams[i].score].join("|")); }
 function showResults(){
   cerrarTodo();
   if(!teams.length) return;
-  const cor = coronas();
-  const orden = teams.map((t, i) => ({t, i})).sort((a, b) => b.t.score - a.t.score);
+  const primera = !finalizada;
+  finalizada = true; if(!finEn) finEn = Date.now();
+  guardar(); renderAll();
+  const cor = coronas(), lug = lugares();
+  const orden = teams.map((t, i) => ({t, i})).sort((a, b) => b.t.score - a.t.score || a.i - b.i);
   const top = orden[0].t.score;
-  const items = orden.map((o, pos) => `<li class="${cor[o.i] === "oro" ? "first" : ""}">
-      <span class="pos">${pos + 1}.º</span>
-      <span class="dot" style="background:${o.t.color}"></span>
-      ${cor[o.i] ? svgCorona(cor[o.i]) : '<span class="corona-vacia"></span>'}
-      <span class="nm">${escapeHtml(o.t.name)}</span>
-      <span class="pts">${o.t.score}</span></li>`).join("");
+  const dec = i => teams[i].score > 0 && lug[i] <= DECIMAS.length ? DECIMAS[lug[i] - 1] : 0;
+  const cp = codigoParticipacion();
+  const cods = teams.map((t, i) => dec(i) ? codigoLugar(i, lug[i]) : "");
   const nombres = orden.filter(o => o.t.score === top).map(o => o.t.name);
   const frase = top > 0 ? (nombres.length > 1 ? "Empate entre " : "Ganó ") + nombres.join(" y ") : "Nadie sumó puntos";
+  const f = new Date(finEn);
+  const cuando = f.toLocaleDateString("es-MX", {day:"numeric", month:"short", year:"numeric"}) + ", " + f.toLocaleTimeString("es-MX", {hour:"2-digit", minute:"2-digit", hour12:false});
+  const items = orden.map(o => `<li class="${cor[o.i] === "oro" ? "first" : ""}">
+      <span class="pos">${lug[o.i]}.º</span>
+      ${cor[o.i] ? svgCorona(cor[o.i]) : '<span class="corona-vacia"></span>'}
+      <span class="nmb"><span class="nm">${escapeHtml(o.t.name)}</span>${dec(o.i) ? `<span class="dec">${dec(o.i)} ${dec(o.i) === 1 ? "décima" : "décimas"} · código <code>${cods[o.i]}</code></span>` : ""}</span>
+      <span class="pts">${o.t.score}</span></li>`).join("");
   // Temas para reforzar: los de menor porcentaje de acierto (sólo si ya hubo preguntas).
   const todos = temasDificiles(), temas = todos.filter(x => x.ok < x.n).slice(0, 3);
   const temasHtml = !todos.length ? "" : temas.length
@@ -2054,34 +2416,37 @@ function showResults(){
       `<span>${escapeHtml(x.tema)} <small>(${x.ok} de ${x.n} bien)</small></span>`).join("")}</div>`
     : `<div class="reforzar"><b>📌 Ningún tema con errores en esta partida</b></div>`;
   const dueloHtml = duelo && duelo.texto ? `<p class="duelo-res">⚔️ ${escapeHtml(duelo.texto)}</p>` : "";
-  // El final de la partida también va a la hoja (si se vuelve a terminar, se actualiza la misma fila).
-  if(usadas()) registrarEnHoja({id:partidaId + "-fin-" + Date.now().toString(36), evento:"partida", preguntas:usadas(),
-    equipos:orden.map(o => `${o.t.name} ${o.t.score}`).join(" · "), ganador:frase, duelo:duelo && duelo.texto ? duelo.texto : ""});
+  // El final de la partida va a la hoja una sola vez: Partidas y una fila por jugador en Constancias.
+  if(primera && usadas()) registrarEnHoja({id:partidaId + "-fin", evento:"partida", preguntas:usadas(), codigo:cp,
+    equipos:orden.map(o => `${o.t.name} ${o.t.score}`).join(" · "), ganador:frase, duelo:duelo && duelo.texto ? duelo.texto : "",
+    jugadores:orden.map(o => ({nombre:o.t.name, puntos:o.t.score, lugar:lug[o.i], decimas:dec(o.i), codigo:cods[o.i] || cp, mejor:o.t.mejor || 0}))});
   const pendientes = leerCola().length;
-  const hojaHtml = !/^https:\/\//.test(HOJA_TRIVIAS) ? "" : `<p class="hoja-estado" id="hojaEstado">${pendientes ? `Estadísticas: enviando ${pendientes}…` : "Estadísticas guardadas en la hoja ✓"}</p>`;
+  const hojaHtml = !/^https:\/\//.test(HOJA_TRIVIAS) ? "" : `<p class="hoja-estado" id="hojaEstado">${pendientes ? `Constancia y estadísticas: enviando ${pendientes}…` : "Constancia y estadísticas guardadas en la hoja ✓"}</p>`;
   $("modalRoot").innerHTML = `
     <div class="overlay">
-      <div class="modal results">
+      <div class="modal results constancia">
         <div class="grande">${svgCorona("oro")}</div>
         <h2>¡Fin del repaso!</h2>
         <p class="gana">${escapeHtml(frase)}</p>
         ${dueloHtml}
+        <p class="c-datos">${escapeHtml(MATERIA)} · ${escapeHtml(grupo || "sin grupo")} · ${escapeHtml(cuando)} · partida ${escapeHtml(partidaId)}</p>
         <ul class="rank">${items}</ul>
-        ${temasHtml}
+        <div class="c-part">Código de participación (para todos): <code>${cp}</code></div>
+        <p class="c-nota">📸 Cada quien saca captura de esta pantalla y la sube a Academic. El 1.º, 2.º y 3.º lugar llevan su propio código.</p>
         <div class="fila centro">
-          <button class="btn btn-ghost" onclick="seguirJugando()">Seguir jugando</button>
-          <button class="btn btn-gold" onclick="closeModal();resetScores(true)">Volver a jugar</button>
-          <button class="btn btn-ghost" onclick="closeModal();newGame(true)">Nuevos equipos</button>
+          <button class="btn btn-gold" onclick="volverAJugar()">Volver a jugar</button>
+          <button class="btn btn-ghost" onclick="nuevosJugadores()">Nuevos jugadores</button>
         </div>
+        ${temasHtml}
         ${hojaHtml}
       </div>
     </div>`;
-  if(top > 0) voz.decir([`¡Fin del repaso! ${frase}.`], null);
+  if(primera && top > 0) voz.decir([`¡Fin del repaso! ${frase}.`], null);
   // Avisa cuando la cola de estadísticas se vacía.
   const revisar = () => {
     const e = $("hojaEstado"); if(!e) return;
     const n = leerCola().length;
-    e.textContent = n ? `Estadísticas: enviando ${n}… (si no hay internet, se mandan solas después)` : "Estadísticas guardadas en la hoja ✓";
+    e.textContent = n ? `Constancia y estadísticas: enviando ${n}… (si no hay internet, se mandan solas después)` : "Constancia y estadísticas guardadas en la hoja ✓";
     if(n) setTimeout(revisar, 2000);
   };
   setTimeout(revisar, 1500);
