@@ -283,6 +283,16 @@
   .c-part code{font-size:22px;color:var(--gold)}
   .c-nota{font-size:14px;color:var(--cream);margin:8px 0 14px;line-height:1.45}
 
+  /* ---------- Baraja de comodines y rivales de la computadora (3 dic 2026) ---------- */
+  .ruleta-res .carta-r{display:inline-block;margin-top:10px;background:#10202f;color:var(--gold);border:2px solid var(--gold);
+    border-radius:12px;padding:8px 14px;font-weight:700;font-size:clamp(17px,1.8vw,22px);line-height:1.35;animation:pop .35s ease}
+  .award button:disabled{opacity:.4;cursor:default}
+  .opt.elige{border-color:var(--tc,var(--teal));background:#fffdf6;box-shadow:0 0 0 4px color-mix(in srgb, var(--tc,var(--teal)) 35%, transparent)}
+  .nrow.bot .bot-nm{flex:1;padding:10px 12px;border-radius:9px;border:1px dashed rgba(255,255,255,.22);color:var(--cream);font-size:15px}
+  .nrow.bot small{color:var(--cream-dim);margin-left:4px}
+  .rank li .bot-nivel{font-size:13px;color:var(--cream-dim)}
+  .tb-bot{display:block;margin-top:4px;font-size:14px;color:var(--cream-dim)}
+
   @media(max-width:760px){
     .board{grid-template-columns:1fr;gap:14px}
     .cat{border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:10px}
@@ -311,7 +321,7 @@
   <section id="setup" class="setup">
     <div class="sub">Laboratorio de Investigación</div>
     <h2>Trivia de repaso del semestre</h2>
-    <p class="lead">Concurso individual sobre todo el semestre: del enfoque cualitativo a la ética, pasando por la pregunta, el objetivo, la hipótesis y la entrevista. Casi todas las preguntas son de alumnos de primero. Jueguen de 2 a 6 (mejor 4 o 5) y escriban sus nombres.</p>
+    <p class="lead">Concurso individual sobre todo el semestre: del enfoque cualitativo a la ética, pasando por la pregunta, el objetivo, la hipótesis y la entrevista. Casi todas las preguntas son de alumnos de primero. Jueguen de 2 a 6 (mejor 4 o 5) y escriban sus nombres; si estás solo, juega contra la computadora.</p>
     <div id="pendiente" class="pendiente hide"></div>
 
     <span class="lbl">Grupo</span>
@@ -321,8 +331,8 @@
     <span class="lbl">¿Cuántos jugadores?</span>
     <div class="countrow" id="countRow"></div>
 
-    <span class="lbl">Nombres de los jugadores</span>
-    <p class="nota" style="margin-bottom:8px">Nombre y apellido, como en Academic, en el orden en que están sentados: en ese orden pasan el turno y el robo.</p>
+    <span class="lbl" id="lblNombres">Nombres de los jugadores</span>
+    <p class="nota" id="notaNombres" style="margin-bottom:8px">Nombre y apellido, como en Academic, en el orden en que están sentados: en ese orden pasan el turno y el robo.</p>
     <div class="names" id="names"></div>
 
     <span class="lbl">Cómo se juega</span>
@@ -332,8 +342,9 @@
       <li>Si fallas, roba el que sigue por la mitad; si también falla, el siguiente, por la cuarta parte. Cada error tacha una opción. Al robar puedes pasar.</li>
       <li>🔥 Cada 3 aciertos seguidos (tuyos o robados) ganas puntos extra: 50, luego 100 y después 200. Fallar rompe la racha; pasar, no.</li>
       <li>⚡ Desde la mitad del juego, si en tu turno vas en último lugar a <span class="nRezago"></span> puntos o más del primero, tu pregunta vale la mitad de lo que te falta. El primer lugar no puede robarla.</li>
-      <li>🃏 Hay tres comodines escondidos para quien no va primero: si aciertas, sumas la mitad o le quitas <span class="nQuita"></span> a otro jugador. No se roban.</li>
+      <li>🃏 Hay <span class="nComodines">5</span> comodines escondidos para quien no va primero. Si aciertas tu pregunta, el comodín te da de 100 a 300 puntos extra o te deja robarle de 100 a 300 a quien elijas. Si fallas, se pierde.</li>
       <li>🏆 Al final, el 1.º, 2.º y 3.º lugar ganan 3, 2 y 1 décimas. Saquen captura de la constancia y súbanla a Academic.</li>
+      <li>🤖 ¿Estás solo? Elige 1: juegas contra tres rivales de la computadora (fácil, medio y difícil).</li>
     </ul>
 
     <span class="lbl">Voz y sonido</span>
@@ -353,9 +364,9 @@
 
     <span class="lbl solo-profe">Comodines y remontada (sólo el profesor)</span>
     <div class="vozbox solo-profe">
-      <div class="fila"><span class="et">🃏 Comodines (3 por partida)</span>
+      <div class="fila"><span class="et">🃏 Comodines (de 5 a 7 por partida)</span>
         <span class="seg"><button id="comSi" onclick="ponerComodin(true)">Sí</button><button id="comNo" onclick="ponerComodin(false)">No</button></span></div>
-      <p class="nota">Tres preguntas escondidas, una en cada tercio del juego, sólo para quien no va en primer lugar. Al caer no se ve su valor: si acierta, elige sumar la mitad del valor de la casilla o quitarle <span class="nQuita"></span> a otro jugador (nadie baja de 0). Si falla, se pierde y no se puede robar.</p>
+      <p class="nota">Una baraja por partida (5 cartas con 4 jugadores, 6 con 5 y 7 con 2, 3 o 6), repartida de principio a fin y sólo para quien no va en primer lugar; nadie recibe dos seguidas. La mitad dan puntos extra (+100, +200 o +300, encima de lo que vale la pregunta) y la otra mitad son de robo: si acierta, le quita 100, 200 o 300 a quien elija y se los queda (nadie baja de 0). La carta se ve al caer la ruleta. Si falla, se pierde el comodín y la pregunta se roba como siempre.</p>
       <div class="fila"><span class="et">⚡ Remontada para el último</span>
         <span class="seg"><button id="remSi" onclick="ponerRemontada(true)">Sí</button><button id="remNo" onclick="ponerRemontada(false)">No</button></span></div>
       <p class="nota">Una vez por partida, desde la mitad de las preguntas y antes de la última ronda: cuando le toca a quien va en último lugar a <span class="nRezago"></span> puntos o más del primero, juega su pregunta de menor valor, y si acierta suma la mitad de lo que le falta para alcanzar al primero. Respeta los turnos. El primer lugar no puede robarla. No juega de más: esa pregunta sale de las suyas. Si su pregunta más barata ya vale eso o más, no sale.</p>
@@ -393,7 +404,7 @@
       La voz lee la pregunta y, al terminar, corren <span class="nTurno"></span> segundos para tocar la respuesta.
       Si falla, roba el siguiente por la mitad (<span class="nRobo"></span> segundos), y cada error tacha una opción y baja el valor a la mitad.
       Cada 3 aciertos seguidos dan puntos extra. Desde la mitad del juego, el último lugar puede tener su ⚡ remontada en su turno.
-      Hay tres 🃏 comodines escondidos para quien no va primero. Si al final el 1.º y el 2.º quedan muy cerca, se decide con ⚔️ muerte súbita.</p>
+      Hay 🃏 comodines escondidos para quien no va primero: puntos extra o robo de puntos. Si al final el 1.º y el 2.º quedan muy cerca, se decide con ⚔️ muerte súbita.</p>
   </section>
 
 </div>
@@ -827,8 +838,11 @@ let girada = null;     // la casilla que ya sacó la ruleta (si se recarga la p�
 let remontada = null;  // {normal, rondas, ultimo, armada:{eq, puerta}|null}
 const REM_DESDE = 0.5, REZAGO_MIN = 500;  // desde qué fracción de las preguntas y a qué distancia del 1.º
 const COLOR_REM = "#ffffff";  // la remontada va en blanco, no en el color del jugador
-let comodin = null;    // {objetivos:[n, n, n], jugados:[]}: tres preguntas escondidas, del 2.º lugar para abajo
-const COMODINES = 3, COMODIN_QUITA = 200;
+let comodin = null;    // {objetivos:[n...], cartas:[{tipo, valor}...], jugados:[]}: la baraja, del 2.º lugar para abajo
+// Baraja de comodines (Adrián, 3 dic 2026: "más comodines con diferentes puntuaciones" y "comodines para robo de
+// puntos"): la mitad dan puntos extra encima de la pregunta y la otra mitad, robarle puntos a quien elijas.
+const CARTAS = [{tipo:"suma", valor:100}, {tipo:"suma", valor:200}, {tipo:"suma", valor:300},
+                {tipo:"robo", valor:100}, {tipo:"robo", valor:200}, {tipo:"robo", valor:300}];
 // Muerte súbita al final: si el 1.º y el 2.º quedan a DUELO_MAX o menos y el 3.º está a DUELO_TERCERO o más del 2.º.
 const DUELO_MAX = 150, DUELO_TERCERO = 300, DUELO_PREMIO = 200;
 let duelo = null;      // null: no se ha ofrecido; {hecho, ganador, a, b, ronda, res, turno, pendiente}
@@ -1040,17 +1054,47 @@ function gastarRemontada(eq){
 }
 
 /* ---------- Comodines ---------- */
-// Tres preguntas escondidas por partida, una en cada tercio del juego. Sólo le tocan a quien no va en primer
-// lugar (si le toca al primero, pasa a la siguiente pregunta). Al caer, no se ve el valor: si acierta, elige
-// sumar la mitad del valor de la casilla o quitarle COMODIN_QUITA a otro jugador.
+// Desde el 3 dic 2026, una baraja por partida: T/5 + 1 cartas (5 con 4 jugadores, 6 con 5 y 7 con 2, 3 o 6),
+// repartidas del 12 % al 95 % de las preguntas. Sólo le tocan a quien no va en primer lugar (si le toca al primero,
+// espera a la siguiente pregunta) y nadie recibe dos seguidas. La carta se ve al caer la ruleta: +100, +200 o +300
+// encima de lo que vale la pregunta, o robarle 100, 200 o 300 a quien elija (nadie baja de 0). Si falla, se pierde
+// el comodín y la pregunta se roba como siempre.
+// Calibrado por simulación (scratchpad del 3 dic, 4000 partidas por caso, acierto medio de 71 %): con 4 jugadores,
+// el más hábil gana el 44 % de las partidas (46 % con los tres comodines de antes, 49 % sin comodines); con 5,
+// 38 % (42 % antes); el 1.º y el 2.º quedan más cerca (317 puntos en vez de 343).
+function comodinesPara(n){
+  const T = Math.min(totalCasillas(), Math.max(1, Math.floor(CATEGORIES.length / Math.max(1, n))) * valores().length * n);
+  return Math.round(T / 5) + 1;
+}
 function planComodines(){
-  const T = totalPreguntas();
-  const tramos = [[0.15, 0.4], [0.4, 0.65], [0.65, 0.9]].slice(0, COMODINES);
-  const objetivos = tramos.map(([a, b]) => {
+  const T = totalPreguntas(), K = comodinesPara(teams.length), DESDE = 0.12, HASTA = 0.95;
+  const objetivos = [];
+  for(let s = 0; s < K; s++){
+    const a = DESDE + (HASTA - DESDE) * s / K, b = DESDE + (HASTA - DESDE) * (s + 1) / K;
     const lo = Math.max(2, Math.ceil(T * a) + 1), hi = Math.max(lo, Math.floor(T * b));
-    return lo + Math.floor(Math.random() * (hi - lo + 1));
-  });
-  return {objetivos, jugados:[]};
+    objetivos.push(lo + Math.floor(Math.random() * (hi - lo + 1)));
+  }
+  let cartas = [];
+  while(cartas.length < K) cartas = cartas.concat(barajar(CARTAS));
+  return {objetivos, cartas:cartas.slice(0, K), jugados:[]};
+}
+// La carta que sigue (la ruleta la enseña antes de abrir la pregunta). Un juego guardado antes de la baraja no
+// trae cartas: se le hace una.
+function proximaCarta(){
+  if(!comodin.cartas || !comodin.cartas.length) comodin.cartas = barajar(CARTAS);
+  return comodin.cartas[0];
+}
+function insigniaCarta(ca){ return ca.tipo === "robo" ? `🃏 Robo de ${ca.valor}` : `🃏 +${ca.valor}`; }
+function notaCarta(ca){
+  return ca.tipo === "robo" ? `🃏 Comodín de robo: si aciertas, además de los puntos le quitas ${ca.valor} a quien elijas. Si fallas, se pierde.`
+    : `🃏 Comodín: si aciertas, sumas ${ca.valor} extra. Si fallas, se pierde.`;
+}
+function textoCartaRuleta(ca){
+  return ca.tipo === "robo" ? `🃏 ¡Comodín de robo! Si aciertas, le quitas ${ca.valor} a quien elijas.` : `🃏 ¡Comodín! Si aciertas, +${ca.valor} extra.`;
+}
+function vozCarta(ca){
+  return ca.tipo === "robo" ? `¡Y trae comodín de robo! Si aciertas, le quitas ${ca.valor} puntos a quien elijas.`
+    : `¡Y trae comodín! Si aciertas, sumas ${ca.valor} extra.`;
 }
 function comodinParaEsta(eq){
   if(ajustes.comodin === false || !comodin || !comodin.objetivos.length || infoRemontada()) return false;
@@ -1063,7 +1107,153 @@ function comodinParaEsta(eq){
   if(ya.length && ya[ya.length - 1] === eq) return false;   // nunca dos comodines seguidos al mismo
   return true;
 }
-function tomarComodin(eq){ comodin.objetivos.sort((a, b) => a - b); (comodin.jugados = comodin.jugados || []).push(eq); return comodin.objetivos.shift(); }
+function tomarComodin(eq){
+  comodin.objetivos.sort((a, b) => a - b);
+  (comodin.jugados = comodin.jugados || []).push(eq);
+  const carta = Object.assign({}, proximaCarta());
+  comodin.cartas.shift();
+  return {objetivo:comodin.objetivos.shift(), carta};
+}
+
+/* ---------- Rivales de la computadora (1 jugador) ---------- */
+// Adrián, 3 dic 2026: "En la sesión de 1 persona, ¿no se podría poner que jueguen contra la computadora?". Con 1
+// jugador entran tres rivales que aciertan su propia pregunta el 60, 70 y 80 % de las veces: "se la saben" con
+// probabilidad p (un poco más en las de 100 y un poco menos en las de 500) y, si no, adivinan. Al robar, si no se la
+// saben, adivinan más mientras menos opciones queden (y cuidan su racha). Calibrado por simulación: un alumno con el
+// acierto medio de los grupos (~71 %) saca contra ellos las mismas décimas, en promedio, que contra tres compañeros
+// (1.4 por partida); uno de 90 % saca 2.0 y uno de 55 %, 0.9. Las décimas siguen la regla de siempre (3, 2 y 1 por el
+// lugar entre los cuatro); los rivales no llevan código ni mandan filas a la hoja, y la partida va marcada
+// "Contra la computadora" para que el profesor decida si cuenta igual.
+const BOTS = [{name:"Bit", nivel:"fácil", p:0.47}, {name:"Chip", nivel:"medio", p:0.6}, {name:"Píxel", nivel:"difícil", p:0.73}];
+function esBot(i){ return !!(teams[i] && teams[i].bot); }
+function hayBots(){ return teams.some(t => t.bot); }
+function nom(t){ return (t.bot ? "🤖 " : "") + t.name; }   // en pantalla; la voz dice sólo el nombre
+function azar(a){ return a[Math.floor(Math.random() * a.length)]; }
+// ¿Se la sabe? Se decide una vez por pregunta y se guarda con ella (recargar no lo cambia).
+function botSabe(i, c, r, guarda){
+  if(guarda[i] === undefined){
+    const v = CATEGORIES[c].items[r].pts;
+    guarda[i] = Math.random() < Math.min(0.95, Math.max(0.05, teams[i].bot.p - (v - 300) * 0.0006));
+  }
+  return guarda[i];
+}
+function quienContesta(){
+  if(!P) return -1;
+  if(P.fase === "lectura" || P.fase === "turno") return P.equipo;
+  if(P.fase === "robo") return P.cadena[P.robando];
+  return -1;
+}
+function vivasDe(){ return P.orden.map((o, k) => k).filter(k => !P.tachadas.has(k)); }
+function hablando(){ try{ return !!ajustes.voz && "speechSynthesis" in window && speechSynthesis.speaking; }catch(e){ return false; } }
+// Un solo reloj para lo que tenga que hacer un rival: girar, contestar, robar, elegir a quién robarle o contestar en
+// la muerte súbita. Se revisa cada vez que cambia la pantalla (renderAll, pintarAcciones y pintarDuelo); la "clave"
+// dice qué toca, y si al dispararse ya cambió, no hace nada.
+let botTimer = 0, botClave = "", botEsperas = 0;
+function claveBot(){
+  if(finalizada || !teams.length || !hayBots() || $("game").classList.contains("hide")) return "";
+  if(D) return D.fase === "tiempo" && esBot(D.quien) ? `duelo|${duelo.ronda}|${D.quien}|${D.c}-${D.r}` : "";
+  if(P){
+    if(P.fase === "turno" && esBot(P.equipo)) return `turno|${P.c}-${P.r}`;
+    if(P.fase === "robo" && esBot(P.cadena[P.robando])) return `robo|${P.c}-${P.r}|${P.robando}`;
+    if(P.fase === "comodin" && esBot(P.equipo)) return `comodin|${P.c}-${P.r}`;
+    return "";
+  }
+  if($("ruletaRoot").innerHTML.trim() || $("modalRoot").innerHTML.trim() || juegoTerminado()) return "";
+  return esBot(turn) ? `girar|${usadas()}|${turn}` : "";
+}
+function tiempoPensar(c, r){
+  const it = CATEGORIES[c].items[r];
+  // Sin voz, que le dé tiempo al alumno de leer la pregunta (por si le toca robar).
+  const lectura = vozActiva() ? 0 : Math.min(8000, 1500 + 18 * (it.q.length + it.opts.join(" ").length));
+  return lectura + 1600 + Math.random() * 2600;
+}
+function revisarBot(){
+  const k = claveBot();
+  if(k === botClave) return;   // ya está programado (o no hay nada que hacer)
+  clearTimeout(botTimer); botClave = k; botEsperas = 0;
+  if(!k) return;
+  const tipo = k.split("|")[0];
+  const ms = tipo === "girar" ? 1500 : tipo === "robo" ? 1300 + Math.random() * 1700 : tipo === "comodin" ? 1700
+    : tipo === "turno" ? tiempoPensar(P.c, P.r) : tiempoPensar(D.c, D.r);
+  botTimer = setTimeout(() => actuarBot(k), ms);
+}
+function pararBot(){ clearTimeout(botTimer); botClave = ""; }
+function actuarBot(k){
+  if(k !== claveBot()){ botClave = ""; revisarBot(); return; }
+  const tipo = k.split("|")[0];
+  const otraVez = ms => { botTimer = setTimeout(() => actuarBot(k), ms); };
+  // Girar y elegir esperan a que la voz termine sus avisos (hasta unos 8 s).
+  if((tipo === "girar" || tipo === "comodin") && (hablando() || bloqueado()) && botEsperas++ < 14) return otraVez(600);
+  if(tipo === "robo"){
+    if(!R.activo) return otraVez(500);   // todavía se anuncia el robo
+    const corrido = R.total - (R.fin - performance.now()) / 1000;
+    if(corrido < 1.2) return otraVez((1.2 - corrido) * 1000 + 50);
+  }
+  botClave = "";
+  if(tipo === "girar") girar();
+  else if(tipo === "turno") botContesta();
+  else if(tipo === "robo") botRoba();
+  else if(tipo === "comodin") botEligeVictima();
+  else if(tipo === "duelo") botDuelo();
+}
+// El rival "toca" su opción: se marca un momento antes de calificarla.
+function botToca(k, luego){
+  const o = $("opt-" + k); if(o) o.classList.add("elige");
+  setTimeout(luego, 650);
+}
+function botContesta(){
+  if(!P || P.fase !== "turno" || !esBot(P.equipo)) return;
+  P.sabe = P.sabe || {};
+  const k = botSabe(P.equipo, P.c, P.r, P.sabe) ? posCorrecta() : azar(vivasDe());
+  botToca(k, () => {
+    if(!P || P.fase !== "turno") return;
+    voz.callar(); congelarReloj();
+    if(k === posCorrecta()) aciertaDueno(k); else fallaDueno(k, "Incorrecto.");
+  });
+}
+function botRoba(){
+  if(!P || P.fase !== "robo") return;
+  const j = P.cadena[P.robando], pos = P.robando;
+  if(!esBot(j)) return;
+  P.sabe = P.sabe || {};
+  const vivas = vivasDe();
+  let k = -1;
+  if(botSabe(j, P.c, P.r, P.sabe)) k = posCorrecta();
+  else if(!((teams[j].racha || 0) >= 2 && vivas.length > 2) && Math.random() < ({4:0.35, 3:0.6}[vivas.length] || 1)) k = azar(vivas);
+  if(k < 0){ pasarRobo(`${teams[j].name} pasa.`); return; }
+  botToca(k, () => {
+    if(!P || P.fase !== "robo" || P.robando !== pos) return;
+    voz.callar(); congelarReloj();
+    if(k === posCorrecta()) aciertaRobo(k); else fallaRobo(k);
+  });
+}
+// Con un comodín de robo, el rival le roba al que va primero.
+function botEligeVictima(){
+  if(!P || P.fase !== "comodin" || !esBot(P.equipo)) return;
+  const otros = teams.map((t, i) => i).filter(i => i !== P.equipo && teams[i].score > 0);
+  if(!otros.length){ robarCon(-1, true); return; }
+  const max = Math.max(...otros.map(i => teams[i].score));
+  robarCon(azar(otros.filter(i => teams[i].score === max)), true);
+}
+function botDuelo(){
+  if(!D || D.fase !== "tiempo" || !esBot(D.quien)) return;
+  D.sabe = D.sabe || {};
+  const it = CATEGORIES[D.c].items[D.r];
+  const k = botSabe(D.quien, D.c, D.r, D.sabe) ? D.orden.indexOf(it.correct) : Math.floor(Math.random() * D.orden.length);
+  const o = $("opt-" + k); if(o) o.classList.add("elige");
+  setTimeout(() => { if(D && D.fase === "tiempo") resolverDuelo(k); }, 650);
+}
+// Si la muerte súbita le toca a dos rivales de la computadora, se juega sola (sin preguntas ni espera): el alumno no
+// está en ella, pero un empate arriba le subiría un lugar que en una partida entre alumnos se habría desempatado.
+function dueloEntreBots(par){
+  const acierta = i => { const p = teams[i].bot.p; return Math.random() < p + (1 - p) / 4; };
+  let g = null;
+  for(let n = 0; n < 10 && g === null; n++){ const a = acierta(par.a), b = acierta(par.b); if(a !== b) g = a ? par.a : par.b; }
+  duelo = {hecho:true, ganador:g, a:par.a, b:par.b, auto:true};
+  if(g !== null) teams[g].score += DUELO_PREMIO;
+  duelo.texto = `${teams[par.a].name} y ${teams[par.b].name} quedaron muy cerca: la computadora jugó su muerte súbita y `
+    + (g !== null ? `la ganó ${teams[g].name} (+${DUELO_PREMIO}).` : "quedó sin ganador.");
+}
 
 /* ---------- Robo en cadena y rachas ---------- */
 // Robo (Adrián, 3 dic 2026): pasa al siguiente jugador en orden y "va disminuyendo el valor conforme van pasando
@@ -1093,8 +1283,9 @@ function anotarRacha(i, acerto){
 function avisoRacha(i, ra){
   if(!ra || !ra.bono) return "";
   setTimeout(() => { SON.racha(); toast(`🔥 ¡Racha de ${ra.racha}! +${ra.bono}`); }, 450);
-  return `<div class="aviso racha">🔥 ¡Racha de ${ra.racha}! ${escapeHtml(teams[i].name)} suma ${ra.bono} extra.</div>`;
+  return htmlRacha(i, ra);
 }
+function htmlRacha(i, ra){ return ra && ra.bono ? `<div class="aviso racha">🔥 ¡Racha de ${ra.racha}! ${escapeHtml(teams[i].name)} suma ${ra.bono} extra.</div>` : ""; }
 function vozRacha(i, ra){ return ra && ra.bono ? [`¡Racha de ${ra.racha}! ${teams[i].name} suma ${ra.bono} extra.`] : []; }
 
 /* ---------- Sonidos (sin archivos) ---------- */
@@ -1215,13 +1406,15 @@ function vozActiva(){ return !!ajustes.voz && voz.hay(); }
 /* ---------- Pantalla de inicio ---------- */
 function buildSetup(){
   const cr = $("countRow"); cr.innerHTML = "";
-  for(let n = 2; n <= 6; n++){
+  for(let n = 1; n <= 6; n++){
     const b = document.createElement("button");
-    b.textContent = n;
+    b.textContent = n === 1 ? "1 🤖" : n;
+    if(n === 1) b.title = "Un jugador contra la computadora";
     if(n === teamCount) b.classList.add("on");
     b.onclick = () => { teamCount = n; buildSetup(); };
     cr.appendChild(b);
   }
+  const solo = teamCount === 1;
   const nm = $("names");
   const prev = [...nm.querySelectorAll("input")].map(i => i.value);
   nm.innerHTML = "";
@@ -1229,7 +1422,7 @@ function buildSetup(){
     const row = document.createElement("div"); row.className = "nrow";
     const dot = document.createElement("span"); dot.className = "dot"; dot.style.background = COLORS[i % COLORS.length];
     const inp = document.createElement("input");
-    inp.placeholder = "Jugador " + (i + 1) + ": nombre y apellido";
+    inp.placeholder = solo ? "Tu nombre y apellido" : "Jugador " + (i + 1) + ": nombre y apellido";
     inp.value = prev[i] || "";
     inp.maxLength = 40; inp.autocomplete = "off"; inp.spellcheck = false;
     inp.setAttribute("autocapitalize", "words");
@@ -1237,6 +1430,18 @@ function buildSetup(){
     row.appendChild(dot); row.appendChild(inp);
     nm.appendChild(row);
   }
+  // Con 1 jugador, los tres rivales de la computadora ya están sentados después de él.
+  if(solo) BOTS.forEach((b, k) => {
+    const row = document.createElement("div"); row.className = "nrow bot";
+    row.innerHTML = `<span class="dot" style="background:${COLORS[(k + 1) % COLORS.length]}"></span>`
+      + `<span class="bot-nm">🤖 ${escapeHtml(b.name)}<small>rival ${escapeHtml(b.nivel)} de la computadora</small></span>`;
+    nm.appendChild(row);
+  });
+  $("lblNombres").textContent = solo ? "Tu nombre y tus rivales" : "Nombres de los jugadores";
+  $("notaNombres").textContent = solo
+    ? "Tu nombre y apellido, como en Academic. Juegas contra tres rivales de la computadora; tu lugar entre los cuatro da las décimas, como en cualquier partida."
+    : "Nombre y apellido, como en Academic, en el orden en que están sentados: en ese orden pasan el turno y el robo.";
+  document.querySelectorAll(".nComodines").forEach(e => e.textContent = comodinesPara(solo ? 1 + BOTS.length : teamCount));
   const dl = $("gruposLista");
   if(dl && !dl.children.length) dl.innerHTML = GRUPOS.map(g => `<option value="${escapeHtml(g)}"></option>`).join("");
   if(GRUPOS.length) $("grupoInp").placeholder = "Ej. " + GRUPOS[0];
@@ -1312,7 +1517,7 @@ function pintarPendiente(){
   const min = Math.max(1, Math.round((Date.now() - g.t) / 60000));
   const cuando = min < 60 ? "hace " + min + " min" : "hace " + Math.round(min / 60) + " h";
   const jugadas = Object.keys(g.used).length;
-  const lista = g.teams.map(t => escapeHtml(t.name) + " " + t.score).join(" · ");
+  const lista = g.teams.map(t => escapeHtml(nom(t)) + " " + t.score).join(" · ");
   box.innerHTML = g.finalizada
     ? `<p><b>La última partida ya terminó</b> (${cuando}): ${lista}.</p>
       <div class="fila"><button class="btn btn-teal" onclick="verUltimosResultados()">Ver su constancia otra vez</button></div>`
@@ -1360,10 +1565,16 @@ function startGame(){
     if(vistos[n] !== undefined){ err.textContent = `"${nombres[i]}" está dos veces: agreguen el apellido.`; inputs[i].focus(); return; }
     vistos[n] = i;
   }
+  const solo = nombres.length === 1;
+  if(solo && BOTS.some(b => normal(b.name) === normal(nombres[0]))){
+    err.textContent = "Ese es el nombre de un rival de la computadora: escribe tu nombre y apellido."; inputs[0].focus(); return;
+  }
   err.textContent = "";
   $("grupoInp").value = g;
   inputs.forEach((inp, i) => inp.value = nombres[i]);
   teams = nombres.map((n, i) => ({name:n, score:0, color:COLORS[i % COLORS.length], racha:0, mejor:0, bonos:0}));
+  if(solo) BOTS.forEach((b, k) => teams.push({name:b.name, score:0, color:COLORS[(k + 1) % COLORS.length], racha:0, mejor:0, bonos:0,
+    bot:{nivel:b.nivel, p:b.p}}));
   grupo = g; inicio = 0;
   nuevaRonda();
   mostrarJuego();
@@ -1383,7 +1594,7 @@ function mostrarJuego(){
   window.scrollTo(0, 0);
   guardar(); renderAll();
 }
-function renderAll(){ ajustarTurno(); renderScoreboard(); renderTurnbar(); renderBoard(); pintarVozBtn(); pintarProfe(); }
+function renderAll(){ ajustarTurno(); renderScoreboard(); renderTurnbar(); renderBoard(); pintarVozBtn(); pintarProfe(); revisarBot(); }
 function newGame(){
   if(!esProfe()) return;
   if(usadas() && !finalizada && !confirm("¿Volver a la pantalla de inicio? El juego queda guardado y se puede continuar desde ahí.")) return;
@@ -1417,7 +1628,7 @@ function nuevosJugadores(){
   document.querySelectorAll("#names input").forEach(i => i.value = "");
   irAlInicio();
 }
-function cerrarTodo(){ voz.callar(); detenerReloj(); ruletaGen++; P = null; D = null; $("ruletaRoot").innerHTML = ""; $("modalRoot").innerHTML = ""; }
+function cerrarTodo(){ voz.callar(); detenerReloj(); pararBot(); ruletaGen++; P = null; D = null; $("ruletaRoot").innerHTML = ""; $("modalRoot").innerHTML = ""; }
 // Que la pantalla del celular no se apague a media partida.
 let candado = null;
 async function pedirPantalla(){
@@ -1464,8 +1675,9 @@ window.addEventListener("online", enviarPendientes);
 function filasPregunta(c, r, n, tipo, intentos, extraDueno){
   const it = CATEGORIES[c].items[r];
   const base = {n, tema:CATEGORIES[c].name, pregunta:it.q.slice(0, 400), correcta:it.opts[it.correct]};
-  return intentos.map((x, k) => Object.assign({}, base, {tipo:k ? "Robo" : tipo, valor:x.valor, jugador:teams[x.jugador].name,
-    contesto:x.contesto, acerto:x.acerto ? 1 : 0, puntos:x.puntos || 0, racha:x.racha || 0, bono:x.bono || 0}, k ? {} : extraDueno));
+  // El tipo se pone antes de quitar las filas de los rivales de la computadora (el robo del alumno sigue siendo robo).
+  return intentos.map((x, k) => esBot(x.jugador) ? null : Object.assign({}, base, {tipo:k ? "Robo" : tipo, valor:x.valor, jugador:teams[x.jugador].name,
+    contesto:x.contesto, acerto:x.acerto ? 1 : 0, puntos:x.puntos || 0, racha:x.racha || 0, bono:x.bono || 0}, k ? {} : extraDueno)).filter(Boolean);
 }
 
 /* ---------- Avisos grandes (última ronda, remontada, rachas, muerte súbita) ---------- */
@@ -1519,7 +1731,7 @@ function renderScoreboard(){
     const racha = (t.racha || 0) >= 2 ? `<span class="racha" title="Aciertos seguidos">🔥${t.racha}</span>` : "";
     el.innerHTML = `${leToca ? `<span class="letoca">${rem ? "⚡ Remontada" : "Le toca"}</span>` : ""}
       <span class="dot" style="background:${t.color}"></span>
-      <div class="nm">${cor[i] ? svgCorona(cor[i]) : ""}<span>${escapeHtml(t.name)}</span>${racha}</div>
+      <div class="nm">${cor[i] ? svgCorona(cor[i]) : ""}<span>${escapeHtml(nom(t))}</span>${racha}</div>
       <span class="sc">${t.score}</span>
       <span class="adj solo-profe">
         <button title="Modo profesor: sumar 50" onclick="event.stopPropagation();adjust(${i},50)">+</button>
@@ -1545,16 +1757,18 @@ function renderTurnbar(){
     return;
   }
   const ro = ronda(), rem = infoRemontada();
+  // En el turno de un rival de la computadora la ruleta gira sola (el botón sólo adelanta).
+  const solaBot = t.bot ? `<span class="tb-bot">🤖 La computadora gira su ruleta…</span>` : "";
   if(rem){
     tb.style.setProperty("--tc", COLOR_REM);
     tb.innerHTML = `<div><span class="tb-info">⚡ Remontada · ronda ${ro.n} de ${ro.de}</span>
-        <span class="tb-le">Le toca a <b>${escapeHtml(t.name)}</b>, que va en último lugar</span>
-        <span class="tb-rem">Vale <b>${rem.valor}</b> puntos. El primer lugar no puede participar.</span></div>
+        <span class="tb-le">Le toca a <b>${escapeHtml(nom(t))}</b>, que va en último lugar</span>
+        <span class="tb-rem">Vale <b>${rem.valor}</b> puntos. El primer lugar no puede participar.</span>${solaBot}</div>
       <button class="btn btn-gold btn-big" onclick="girar()">Girar la ruleta</button>`;
     return;
   }
   tb.innerHTML = `<div><span class="tb-info">${ro.n === ro.de ? "🏁 Última ronda" : `Ronda ${ro.n} de ${ro.de}`} · pregunta ${Math.min(usadas() + 1, totalPreguntas())} de ${totalPreguntas()}</span>
-      <span class="tb-le">Le toca a <b>${escapeHtml(t.name)}</b></span></div>
+      <span class="tb-le">Le toca a <b>${escapeHtml(nom(t))}</b></span>${solaBot}</div>
     <button class="btn btn-gold btn-big" onclick="girar()">Girar la ruleta</button>`;
 }
 
@@ -1669,7 +1883,7 @@ function girar(){
           <div class="ruleta-puntero"></div>
         </div>
         <div class="ruleta-lado">
-          <div class="quien">${rem ? "⚡ Remontada de" : "Ruleta de"} <b>${escapeHtml(t.name)}</b></div>
+          <div class="quien">${rem ? "⚡ Remontada de" : "Ruleta de"} <b>${escapeHtml(nom(t))}</b></div>
           <div class="nr">${rem ? `Vale ${rem.valor} puntos. El primer lugar no puede participar.` : `Ronda ${ro.n} de ${ro.de}`}</div>
           <div class="ruleta-res" id="ruletaRes"><div class="girando">Girando…</div></div>
           <div class="ruleta-acts" id="ruletaActs"><button class="btn btn-ghost solo-profe" onclick="cancelarRuleta()">Cancelar</button></div>
@@ -1718,29 +1932,19 @@ function aterrizar(el, gen){
   const res = $("ruletaRes");
   const temaHtml = `<div class="tema"><i style="background:${colorTema(el.c)}"></i><span>${escapeHtml(cat.name)}</span></div>`;
   const nombre = cat.name.trim(), punto = /[.?!]$/.test(nombre) ? "" : ".";
-  // Comodín: no se ve el valor de la casilla, sólo lo que puede elegir si acierta.
-  const comodinFinal = () => {
-    if(gen !== ruletaGen || !$("ruletaRes")) return;
-    const x = mitad(it.pts);
-    res.innerHTML = temaHtml + `<div class="valor">🃏 <small>¡Comodín!</small></div>`
-      + `<div class="abriendo">Si aciertas, eliges: sumar ${x} o quitarle ${COMODIN_QUITA} a otro jugador.</div>`
-      + `<div class="abriendo">Abriendo la pregunta…</div>`;
-    SON.arriba();
-    voz.decir([`${t.name}: ${nombre}${punto} ¡Comodín! Si aciertas, eliges: sumar ${x} puntos, o quitarle ${COMODIN_QUITA} a otro jugador.`], () => {
-      setTimeout(() => abrirDesdeRuleta(el.c, el.r, gen), vozActiva() ? 600 : 2600);
-    });
-  };
-  if(el.comodin){ comodinFinal(); return; }
   const final = () => {
     if(gen !== ruletaGen || !$("ruletaRes")) return;
     const rem = infoRemontada();
     const vale = rem ? Math.max(it.pts, rem.mitad) : it.pts;
+    // Comodín: la carta se enseña con el valor (desde el 3 dic 2026 el valor ya no se esconde).
+    const ca = el.comodin ? proximaCarta() : null;
     res.innerHTML = temaHtml + `<div class="valor">${vale} <small>puntos</small></div>`
+      + (ca ? `<div class="carta-r">${escapeHtml(textoCartaRuleta(ca))}</div>` : "")
       + `<div class="abriendo">Abriendo la pregunta…</div>`;
-    SON.ding();
+    if(ca) SON.arriba(); else SON.ding();
     // Sin botón de "abrir": la pregunta se abre sola, y así ningún clic cae sobre una opción.
-    const espera = vozActiva() ? 600 : 1800;
-    voz.decir([`${t.name}: ${nombre}${punto} ` + (rem ? `Si aciertas, vale ${vale} puntos.` : `Por ${it.pts} puntos.`)], () => {
+    const espera = vozActiva() ? 600 : ca ? 2600 : 1800;
+    voz.decir([`${t.name}: ${nombre}${punto} ` + (rem ? `Si aciertas, vale ${vale} puntos.` : `Por ${it.pts} puntos.`) + (ca ? " " + vozCarta(ca) : "")], () => {
       setTimeout(() => abrirDesdeRuleta(el.c, el.r, gen), espera);
     });
   };
@@ -1767,7 +1971,7 @@ function abrirDesdeRuleta(c, r, gen){
   $("ruletaRoot").innerHTML = "";
   openQuestion(c, r);
 }
-function cancelarRuleta(){ if(!esProfe()) return; ruletaGen++; voz.callar(); $("ruletaRoot").innerHTML = ""; girada = null; guardar(); bloquear(); }
+function cancelarRuleta(){ if(!esProfe()) return; ruletaGen++; voz.callar(); $("ruletaRoot").innerHTML = ""; girada = null; guardar(); bloquear(); revisarBot(); }
 // Un doble clic no debe saltarse pasos: tras cerrar una capa, el tablero ignora clics un momento.
 let bloqueoHasta = 0;
 function bloquear(){ bloqueoHasta = performance.now() + 700; }
@@ -1831,10 +2035,11 @@ function openQuestion(c, r){
   const valor = rem ? Math.max(it.pts, rem.mitad) : it.pts;
   // ¿Es comodín? (nunca en la remontada; si el profesor cierra la pregunta, el comodín vuelve a quedar pendiente)
   const esComodin = !rem && comodinParaEsta(eq);
+  const tomado = esComodin ? tomarComodin(eq) : null;
   P = {c, r, equipo:eq, remontada:!!rem, valor, fase:"lectura", orden:barajar(it.opts.map((o, k) => k)),
        tachadas:new Set(), intentos:[], cadena:[], robando:-1, fallosRobo:0, valorRobo:0, ganoRobo:null, respuesta:"", aviso:"",
-       comodin:esComodin, objetivoComodin:esComodin ? tomarComodin(eq) : null, mitadComodin:mitad(it.pts), comodinAplicado:null,
-       desde:performance.now()};
+       comodin:esComodin, objetivoComodin:tomado ? tomado.objetivo : null, carta:tomado ? tomado.carta : null, comodinAplicado:null,
+       sabe:{}, desde:performance.now()};
   guardar();
   pintarModal();
   faseLectura();
@@ -1843,18 +2048,18 @@ function pintarModal(){
   const cat = CATEGORIES[P.c], it = cat.items[P.r], t = teams[P.equipo];
   const optsHtml = P.orden.map((o, k) =>
     `<button class="opt" id="opt-${k}" onclick="tocarLetra(${k})"><span class="lt">${LETTERS[k]}</span><span class="tx">${escapeHtml(it.opts[o])}</span></button>`).join("");
-  const puntos = P.comodin ? '<span class="m-rem">🃏 Comodín</span>'
-    : `${P.remontada ? '<span class="m-rem">⚡ Remontada</span>' : ""}<span class="m-pts">${P.valor} pts</span>`;
+  const puntos = `${P.remontada ? '<span class="m-rem">⚡ Remontada</span>' : ""}<span class="m-pts">${P.valor} pts</span>`
+    + (P.carta ? `<span class="m-rem">${escapeHtml(insigniaCarta(P.carta))}</span>` : "");
   $("modalRoot").innerHTML = `
     <div class="overlay">
       <div class="modal" id="pModal" style="--tc:${P.remontada ? COLOR_REM : t.color}">
         <div class="meta">
           <span class="m-tema">${escapeHtml(cat.name)}</span>
           ${puntos}
-          <span class="m-turno" id="mTurno"><span class="dot" style="background:${t.color}"></span>Turno de ${escapeHtml(t.name)}</span>
+          <span class="m-turno" id="mTurno"><span class="dot" style="background:${t.color}"></span>Turno de ${escapeHtml(nom(t))}</span>
           <button class="m-cerrar solo-profe" id="mCerrar" title="Modo profesor: cerrar sin calificar" onclick="cerrarPregunta()">✕</button>
         </div>
-        ${P.comodin ? `<div class="comodin-nota">🃏 Si aciertas, eliges: sumar ${P.mitadComodin} o quitarle ${COMODIN_QUITA} a otro jugador.</div>` : ""}
+        ${P.carta ? `<div class="comodin-nota">${escapeHtml(notaCarta(P.carta))}</div>` : ""}
         <div class="reloj-row">
           <div class="reloj espera" id="reloj" onclick="pausarReloj()"><span class="r-num" id="rNum">${T_TURNO}</span><span class="r-lbl" id="rLbl"></span></div>
           <div class="barra" id="barra"><div id="barraIn"></div></div>
@@ -1871,7 +2076,7 @@ function pintarModal(){
 // Quién contesta ahora: el del turno o el que roba (cambia el nombre y el color de la pregunta).
 function marcaTurno(i, robo){
   const m = $("mTurno"), md = $("pModal"), t = teams[i];
-  if(m) m.innerHTML = `<span class="dot" style="background:${t.color}"></span>${robo ? "Roba" : "Turno de"} ${escapeHtml(t.name)}`;
+  if(m) m.innerHTML = `<span class="dot" style="background:${t.color}"></span>${robo ? "Roba" : "Turno de"} ${escapeHtml(nom(t))}`;
   if(md) md.style.setProperty("--tc", !robo && P.remontada ? COLOR_REM : t.color);
 }
 function posCorrecta(){ return P.orden.indexOf(CATEGORIES[P.c].items[P.r].correct); }
@@ -1889,7 +2094,20 @@ function serializarP(){
 // Al recargar la página con una pregunta abierta, se reabre como estaba: lo contestado no se borra.
 function restaurarPregunta(a){
   if(!a || used[key(a.c, a.r)] || !CATEGORIES[a.c] || !CATEGORIES[a.c].items[a.r]) return false;
-  P = Object.assign({}, a, {tachadas:new Set(a.tachadas || []), desde:performance.now()});
+  P = Object.assign({sabe:{}}, a, {tachadas:new Set(a.tachadas || []), desde:performance.now()});
+  // Pregunta guardada con el comodín de antes de la baraja (sumar la mitad o quitar 200): si aún no se contestaba,
+  // se le da una carta; si ya estaba eligiendo, se le suma la mitad, como la opción de entonces.
+  if(P.comodin && !P.carta){
+    if(P.fase === "lectura" || P.fase === "turno") P.carta = Object.assign({}, azar(CARTAS));
+    else if(P.fase === "comodin"){
+      const m = P.mitadComodin || mitad(CATEGORIES[P.c].items[P.r].pts);
+      teams[P.equipo].score += m;
+      if(P.intentos[0]) P.intentos[0].puntos = m;
+      P.comodinAplicado = {tipo:"suma", a:P.equipo, puntos:m};
+      P.fase = "acierto"; P.aviso = `🃏 ${teams[P.equipo].name} suma ${m} puntos.`;
+    }
+    guardar();
+  }
   pintarModal();
   if(P.fase === "lectura" || P.fase === "turno"){ faseLectura(); return true; }
   if(P.fase === "robo"){ siguienteRobo("", P.robando - 1); return true; }
@@ -1927,12 +2145,16 @@ function repetir(){
   else if(P.fase === "turno" || P.fase === "robo") voz.decir(partesPregunta(), null);
 }
 function callarYEmpezar(){ if(!P || P.fase !== "lectura") return; voz.callar(); faseTurno(); }
-function opcionesActivas(si){ document.querySelectorAll("#modalRoot .opt").forEach((b, k) => b.disabled = !si || (P && P.tachadas.has(k))); }
+// Mientras contesta un rival de la computadora, las opciones no se pueden tocar (sí se pueden leer).
+function opcionesActivas(si){
+  const bot = esBot(quienContesta());
+  document.querySelectorAll("#modalRoot .opt").forEach((b, k) => b.disabled = !si || bot || (P && P.tachadas.has(k)));
+}
 function marcarCorrecta(){ const o = $("opt-" + posCorrecta()); if(o) o.classList.add("correct"); opcionesActivas(false); }
 function mostrarPorQue(){ const it = CATEGORIES[P.c].items[P.r]; $("explBox").innerHTML = `<div class="expl"><b>Por qué:</b> ${escapeHtml(it.expl)}</div>`; }
 
 function tocarLetra(k){
-  if(!P || P.tachadas.has(k)) return;
+  if(!P || P.tachadas.has(k) || esBot(quienContesta())) return;
   if(P.fase === "lectura" || P.fase === "turno"){
     // En el primer segundo nadie ha contestado: un clic ahí es de la capa anterior.
     if(hace(1200)) return;
@@ -1945,34 +2167,37 @@ function tocarLetra(k){
   }
 }
 function noSe(){
-  if(!P || (P.fase !== "lectura" && P.fase !== "turno") || hace(1200)) return;
+  if(!P || (P.fase !== "lectura" && P.fase !== "turno") || hace(1200) || esBot(P.equipo)) return;
   voz.callar(); congelarReloj();
   fallaDueno(-1, `${teams[P.equipo].name} no contestó.`);
 }
 function aciertaDueno(k){
-  const i = P.equipo, t = teams[i];
+  const i = P.equipo, t = teams[i], ca = P.carta;
   P.respuesta = textoOpcion(k);
   const ra = anotarRacha(i, true);
   marcarCorrecta(); mostrarPorQue();
   SON.bien();
-  if(P.comodin){
-    // Comodín: en vez de los puntos de la casilla, elige sumar la mitad o quitarle puntos a otro jugador.
-    P.intentos.push({jugador:i, valor:P.mitadComodin, contesto:P.respuesta, acerto:true, puntos:0, racha:ra.racha, bono:ra.bono});
-    P.fase = "comodin"; P.desde = performance.now();
-    P.aviso = `¡Correcto! 🃏 ${t.name}, elige tu comodín.`;
-    guardar(); renderScoreboard();
-    $("aviso").innerHTML = `<div class="aviso bien">${escapeHtml(P.aviso)}</div>` + avisoRacha(i, ra);
-    voz.decir([`¡Correcto! Elige: sumar ${P.mitadComodin} puntos, o quitarle ${COMODIN_QUITA} a otro jugador.`].concat(vozRacha(i, ra)), null);
-    pintarAcciones();
-    return;
-  }
   t.score += P.valor;
   P.intentos.push({jugador:i, valor:P.valor, contesto:P.respuesta, acerto:true, puntos:P.valor, racha:ra.racha, bono:ra.bono});
-  P.fase = "acierto"; P.desde = performance.now();
-  P.aviso = `¡Correcto! ${t.name} suma ${P.valor} puntos.`;
+  let dicho;
+  if(ca && ca.tipo === "robo" && teams.some((e, j) => j !== i && e.score > 0)){
+    // Comodín de robo: además de sus puntos, elige a quién quitarle (un rival de la computadora le roba al primero).
+    P.fase = "comodin";
+    P.aviso = `¡Correcto! ${t.name} suma ${P.valor} puntos. 🃏 Ahora elige a quién robarle ${ca.valor}.`;
+    dicho = t.bot ? `¡Correcto! ${t.name} suma ${P.valor} puntos, y tiene comodín de robo.`
+      : `¡Correcto! ${t.name} suma ${P.valor} puntos. Comodín de robo: elige a quién quitarle ${ca.valor}.`;
+  } else {
+    const extra = ca && ca.tipo === "suma" ? ca.valor : 0;
+    if(extra){ t.score += extra; P.intentos[0].puntos += extra; }
+    if(ca) P.comodinAplicado = {tipo:ca.tipo, a:extra ? i : -1, puntos:extra};   // robo sin nadie con puntos: nada
+    P.fase = "acierto";
+    P.aviso = extra ? `¡Correcto! ${t.name} suma ${P.valor} puntos y ${extra} más del comodín.` : `¡Correcto! ${t.name} suma ${P.valor} puntos.`;
+    dicho = extra ? `¡Correcto! ${t.name} suma ${P.valor} puntos, y ${extra} más del comodín.` : `¡Correcto! ${t.name} suma ${P.valor} puntos.`;
+  }
+  P.desde = performance.now();
   guardar(); renderScoreboard();
   $("aviso").innerHTML = `<div class="aviso bien">${escapeHtml(P.aviso)}</div>` + avisoRacha(i, ra);
-  voz.decir([`¡Correcto! ${t.name} suma ${P.valor} puntos.`].concat(vozRacha(i, ra)), null);
+  voz.decir([dicho].concat(vozRacha(i, ra)), null);
   pintarAcciones();
 }
 function fallaDueno(k, intro){
@@ -1981,11 +2206,11 @@ function fallaDueno(k, intro){
   if(k >= 0){ P.tachadas.add(k); const o = $("opt-" + k); if(o) o.classList.add("tachada"); P.respuesta = textoOpcion(k); }
   else P.respuesta = "Sin respuesta";
   anotarRacha(i, false);
-  P.intentos.push({jugador:i, valor:P.comodin ? P.mitadComodin : P.valor, contesto:P.respuesta, acerto:false, puntos:0, racha:0, bono:0});
+  P.intentos.push({jugador:i, valor:P.valor, contesto:P.respuesta, acerto:false, puntos:0, racha:0, bono:0});
   SON.mal();
   renderScoreboard();
-  // El comodín no se roba: si falla, se pierde y se revela la respuesta (así no se asoma su valor).
-  if(P.comodin){ revelarFinal(`${intro} Se perdió el comodín: no se puede robar.`); return; }
+  // Si falla, el comodín se pierde (no pasa al que roba); la pregunta se roba como siempre.
+  if(P.carta) intro += " Se perdió el comodín.";
   P.cadena = cadenaRobo(i, P.remontada);
   P.fallosRobo = 0;
   P.valorRobo = a25(P.valor / 2);
@@ -2008,7 +2233,7 @@ function siguienteRobo(intro, desde){
   guardar();
   opcionesActivas(true);
   marcaTurno(j, true);
-  $("aviso").innerHTML = `<div class="aviso robo">${escapeHtml(pre)}¡Roba <b>${escapeHtml(tj.name)}</b> por ${P.valorRobo} puntos!</div>`;
+  $("aviso").innerHTML = `<div class="aviso robo">${escapeHtml(pre)}¡Roba <b>${escapeHtml(nom(tj))}</b> por ${P.valorRobo} puntos!</div>`;
   pintarAcciones();
   const arrancar = () => {
     if(!P || P.fase !== "robo" || P.robando !== pos) return;
@@ -2049,11 +2274,11 @@ function fallaRobo(k){
 }
 function pasaRobo(porTiempo){
   if(!P || P.fase !== "robo") return;
-  if(!porTiempo && hace(900)) return;
-  voz.callar(); detenerReloj();
+  if(!porTiempo && (hace(900) || esBot(P.cadena[P.robando]))) return;
   const tj = teams[P.cadena[P.robando]];
-  siguienteRobo(porTiempo ? `Se acabó el tiempo de ${tj.name}.` : `${tj.name} pasa.`, P.robando);
+  pasarRobo(porTiempo ? `Se acabó el tiempo de ${tj.name}.` : `${tj.name} pasa.`);
 }
+function pasarRobo(texto){ voz.callar(); detenerReloj(); siguienteRobo(texto, P.robando); }
 function revelarFinal(texto){
   voz.callar(); detenerReloj();
   P.fase = "revelada"; P.desde = performance.now(); P.aviso = texto;
@@ -2066,27 +2291,29 @@ function revelarFinal(texto){
   voz.decir([`${texto} La respuesta correcta es la opción ${LETTERS[k]}: ${textoOpcion(k)}`], null);
   pintarAcciones();
 }
-// Aplica la elección del comodín y deja la pregunta lista para "Continuar".
-function usarComodin(tipo, i){
-  if(!P || P.fase !== "comodin" || hace(500)) return;
-  const t = teams[P.equipo];
+// Comodín de robo: le quita la carta (o lo que tenga, nadie baja de 0) al jugador elegido y se lo suma al que acertó.
+function robarCon(i, delBot){
+  if(!P || P.fase !== "comodin" || !P.carta) return;
+  if(!delBot && (esBot(P.equipo) || hace(500))) return;
+  const t = teams[P.equipo], v = teams[i];
+  if(!delBot && (!v || i === P.equipo || v.score <= 0)) return;
   let texto;
-  if(tipo === "sumar"){
-    t.score += P.mitadComodin;
-    P.comodinAplicado = {tipo, a:P.equipo, puntos:P.mitadComodin};
-    if(P.intentos[0]) P.intentos[0].puntos = P.mitadComodin;
-    texto = `${t.name} suma ${P.mitadComodin} puntos.`;
-    SON.bien();
+  if(!v || i === P.equipo || v.score <= 0){
+    P.comodinAplicado = {tipo:"robo", a:-1, puntos:0};
+    texto = "Nadie tenía puntos que robar.";
   } else {
-    const v = teams[i], q = Math.min(COMODIN_QUITA, Math.max(0, v.score));   // nadie baja de 0
-    v.score -= q;
-    P.comodinAplicado = {tipo, a:i, puntos:q};
-    texto = `${t.name} le quita ${q} puntos a ${v.name}.`;
-    SON.mal();
+    const q = Math.min(P.carta.valor, v.score);
+    v.score -= q; t.score += q;
+    if(P.intentos[0]) P.intentos[0].puntos += q;
+    P.comodinAplicado = {tipo:"robo", a:i, puntos:q};
+    texto = `${t.name} le roba ${q} puntos a ${v.name}.`;
   }
-  P.fase = "acierto"; P.desde = performance.now(); P.aviso = "🃏 " + texto;
+  P.fase = "acierto"; P.desde = performance.now();
+  P.aviso = `¡Correcto! ${t.name} suma ${P.valor} puntos. 🃏 ${texto}`;
   guardar(); renderScoreboard();
-  $("aviso").innerHTML = `<div class="aviso bien">🃏 ${escapeHtml(texto)}</div>`;
+  const x = P.intentos[0] || {};
+  $("aviso").innerHTML = `<div class="aviso bien">${escapeHtml(P.aviso)}</div>` + htmlRacha(P.equipo, {racha:x.racha, bono:x.bono});
+  SON.arriba();
   voz.decir([texto], null);
   pintarAcciones();
 }
@@ -2097,13 +2324,16 @@ function continuar(){
 function terminarPregunta(){
   voz.callar(); detenerReloj();
   const n = usadas() + 1;
-  const tipo = P.remontada ? "Remontada" : P.comodin ? "Comodín" : "Normal";
+  const ca = P.carta;
+  const tipo = P.remontada ? "Remontada" : ca ? (ca.tipo === "robo" ? `Comodín robo ${ca.valor}` : `Comodín +${ca.valor}`)
+    : P.comodin ? "Comodín" : "Normal";
   const robo = P.ganoRobo !== null ? {jugador:P.ganoRobo, puntos:P.valorRobo} : null;
-  registrarEnHoja({evento:"pregunta", id:partidaId + "-" + n, n,
-    filas:filasPregunta(P.c, P.r, n, tipo, P.intentos, {robaron:robo ? 1 : 0, podian:Math.max(0, P.intentos.length - 1)})});
+  // Las respuestas de los rivales de la computadora no van a la hoja.
+  const filas = filasPregunta(P.c, P.r, n, tipo, P.intentos, {robaron:robo ? 1 : 0, podian:Math.max(0, P.intentos.length - 1)});
+  if(filas.length) registrarEnHoja({evento:"pregunta", id:partidaId + "-" + n, n, filas});
   const rondaAntes = ronda().n;
   used[key(P.c, P.r)] = Object.assign({turno:P.equipo, acerto:!!(P.intentos[0] && P.intentos[0].acerto), robo},
-    P.comodinAplicado ? {comodin:P.comodinAplicado} : P.comodin ? {comodin:{perdido:true}} : {});
+    P.comodin ? {comodin:Object.assign({carta:ca || null}, P.comodinAplicado || {perdido:true})} : {});
   if(P.remontada) gastarRemontada(P.equipo);
   P = null; girada = null;
   $("modalRoot").innerHTML = "";
@@ -2127,8 +2357,9 @@ function cerrarPregunta(){
   if(!esProfe() || !P || (P.fase !== "lectura" && P.fase !== "turno")) return;
   if(!confirm("¿Cerrar sin calificar? La casilla queda libre y el turno no cambia.")) return;
   voz.callar(); detenerReloj();
-  if(P.comodin && P.objetivoComodin != null){   // el comodín no se gasta
+  if(P.comodin && P.objetivoComodin != null){   // el comodín no se gasta: la carta vuelve arriba de la baraja
     comodin.objetivos.push(P.objetivoComodin);
+    if(P.carta) (comodin.cartas = comodin.cartas || []).unshift(P.carta);
     const k = comodin.jugados.lastIndexOf(P.equipo); if(k >= 0) comodin.jugados.splice(k, 1);
   }
   P = null; girada = null; $("modalRoot").innerHTML = "";
@@ -2143,25 +2374,30 @@ function pintarAcciones(){
   const fr = document.querySelector("#modalRoot .reloj-row"); if(fr) fr.classList.toggle("hide", resuelta);
   const rep = vozActiva() ? `<button class="btn btn-line" onclick="repetir()">🔊 Repetir</button>` : "";
   let h = "";
-  if(P.fase === "lectura" || P.fase === "turno"){
-    h = `<p class="pista"><b>${escapeHtml(t.name)}</b>, toca tu respuesta.</p>` + rep
-      + (P.fase === "lectura" && vozActiva() ? `<button class="btn btn-line" onclick="callarYEmpezar()">Callar y empezar el tiempo</button>` : "")
-      + `<button class="btn btn-line" onclick="noSe()">${P.comodin ? "No sé" : "No sé: que roben"}</button>`;
+  const callar = P.fase === "lectura" && vozActiva() ? `<button class="btn btn-line" onclick="callarYEmpezar()">Callar y empezar el tiempo</button>` : "";
+  if((P.fase === "lectura" || P.fase === "turno") && t.bot){
+    h = `<p class="pista">🤖 <b>${escapeHtml(t.name)}</b> ${P.fase === "lectura" ? "escucha la pregunta" : "está pensando"}… Si falla, se puede robar.</p>` + rep + callar;
+  } else if(P.fase === "lectura" || P.fase === "turno"){
+    h = `<p class="pista"><b>${escapeHtml(t.name)}</b>, toca tu respuesta.</p>` + rep + callar
+      + `<button class="btn btn-line" onclick="noSe()">No sé: que roben</button>`;
   } else if(P.fase === "robo"){
     const tj = teams[P.cadena[P.robando]];
-    h = `<p class="pista"><b>${escapeHtml(tj.name)}</b>: toca tu respuesta por ${P.valorRobo} puntos o pasa. Pasar no rompe tu racha; fallar, sí.</p>` + rep
-      + `<button class="btn btn-dark" onclick="pasaRobo(false)">Paso</button>`;
+    h = tj.bot ? `<p class="pista">🤖 <b>${escapeHtml(tj.name)}</b> decide si roba por ${P.valorRobo} puntos…</p>` + rep
+      : `<p class="pista"><b>${escapeHtml(tj.name)}</b>: toca tu respuesta por ${P.valorRobo} puntos o pasa. Pasar no rompe tu racha; fallar, sí.</p>` + rep
+        + `<button class="btn btn-dark" onclick="pasaRobo(false)">Paso</button>`;
   } else if(P.fase === "comodin"){
-    const otros = teams.map((e, i) => ({e, i})).filter(o => o.i !== P.equipo);
-    h = `<div class="award-label">🃏 Elige una:</div>
-      <div class="award"><button class="confirmar" style="margin-left:0" onclick="usarComodin('sumar')">Sumar ${P.mitadComodin} a ${escapeHtml(t.name)}</button></div>
-      <div class="award-label">o quitarle ${COMODIN_QUITA} a:</div>
-      <div class="award">${otros.map(o => `<button style="--c:${o.e.color}" onclick="usarComodin('quitar', ${o.i})">${escapeHtml(o.e.name)} <small>(${o.e.score})</small></button>`).join("")}</div>`;
+    if(t.bot) h = `<p class="pista">🤖 <b>${escapeHtml(t.name)}</b> elige a quién robarle ${P.carta.valor}…</p>`;
+    else {
+      const otros = teams.map((e, i) => ({e, i})).filter(o => o.i !== P.equipo);
+      h = `<div class="award-label">🃏 ¿A quién le robas ${P.carta.valor}?</div>
+        <div class="award">${otros.map(o => `<button style="--c:${o.e.color}"${o.e.score > 0 ? "" : " disabled"} onclick="robarCon(${o.i})">${escapeHtml(nom(o.e))} <small>(${o.e.score})</small></button>`).join("")}</div>`;
+    }
   } else {
     h = `<button class="btn btn-dark btn-big" onclick="continuar()">Continuar ▸</button>`;
   }
   a.innerHTML = h;
   if(resuelta){ const md = document.querySelector("#modalRoot .modal"); if(md) md.scrollTop = md.scrollHeight; }
+  revisarBot();
 }
 
 /* ---------- Muerte súbita ---------- */
@@ -2190,6 +2426,7 @@ function terminarJuego(){
   }
   if(duelo && !duelo.hecho && duelo.a !== undefined){ abrirPreguntaDuelo(duelo.turno === undefined ? duelo.a : duelo.turno); return; }
   const par = parDuelo();
+  if(par && esBot(par.a) && esBot(par.b)){ dueloEntreBots(par); showResults(); return; }
   if(par) ofrecerDuelo(par); else showResults();
 }
 function ofrecerDuelo(par){
@@ -2200,7 +2437,7 @@ function ofrecerDuelo(par){
       <div class="modal results duelo-ov">
         <div class="duelo-icono">⚔️</div>
         <h2>¡Muerte súbita!</h2>
-        <p class="gana"><span style="color:${A.color}">${escapeHtml(A.name)}</span> y <span style="color:${B.color}">${escapeHtml(B.name)}</span> ${dif ? `están a ${dif} puntos` : "están empatados"}.</p>
+        <p class="gana"><span style="color:${A.color}">${escapeHtml(nom(A))}</span> y <span style="color:${B.color}">${escapeHtml(nom(B))}</span> ${dif ? `están a ${dif} puntos` : "están empatados"}.</p>
         <p class="duelo-reglas">Como penales: en cada ronda, primero ${escapeHtml(A.name)} y luego ${escapeHtml(B.name)} contestan cada quien su propia pregunta, sin robo. Si uno acierta y el otro falla, el que acertó suma ${DUELO_PREMIO} y se queda con el primer lugar. Si los dos aciertan o los dos fallan, otra ronda.</p>
         <div class="fila centro">
           <button class="btn btn-gold btn-big" onclick="empezarDuelo(${par.a}, ${par.b})">⚔️ Empezar la muerte súbita</button>
@@ -2239,7 +2476,7 @@ function pintarModalDuelo(){
         <div class="meta">
           <span class="m-tema">${escapeHtml(cat.name)}</span>
           <span class="m-rem">⚔️ Muerte súbita · ronda ${duelo.ronda}</span>
-          <span class="m-turno"><span class="dot" style="background:${t.color}"></span>Contesta ${escapeHtml(t.name)}</span>
+          <span class="m-turno"><span class="dot" style="background:${t.color}"></span>Contesta ${escapeHtml(nom(t))}</span>
         </div>
         <div class="reloj-row">
           <div class="reloj espera" id="reloj" onclick="pausarReloj()"><span class="r-num" id="rNum">${T_TURNO}</span><span class="r-lbl" id="rLbl"></span></div>
@@ -2252,6 +2489,7 @@ function pintarModalDuelo(){
         <div class="actions" id="actions"></div>
       </div>
     </div>`;
+  if(t.bot) document.querySelectorAll("#modalRoot .opt").forEach(b => b.disabled = true);   // contesta la computadora
 }
 function leerDuelo(){
   D.fase = "lectura"; D.desde = performance.now();
@@ -2269,7 +2507,7 @@ function leerDuelo(){
   } else tiempo();
 }
 function tocarDuelo(k){
-  if(!D || (D.fase !== "lectura" && D.fase !== "tiempo") || performance.now() - D.desde < 1200) return;
+  if(!D || (D.fase !== "lectura" && D.fase !== "tiempo") || performance.now() - D.desde < 1200 || esBot(D.quien)) return;
   resolverDuelo(k);
 }
 function marcarDuelo(k){
@@ -2288,7 +2526,7 @@ function resolverDuelo(k){
   D.acerto = ok; D.k = k; D.respuesta = k >= 0 ? it.opts[D.orden[k]] : "Sin respuesta";
   D.fase = "resuelta"; D.desde = performance.now();
   const esA = D.quien === duelo.a, n = usadas() + 1;
-  registrarEnHoja({evento:"pregunta", id:partidaId + "-d" + duelo.ronda + (esA ? "a" : "b"), n,
+  if(!t.bot) registrarEnHoja({evento:"pregunta", id:partidaId + "-d" + duelo.ronda + (esA ? "a" : "b"), n,
     filas:[{n, tipo:"Muerte súbita", tema:CATEGORIES[D.c].name, valor:DUELO_PREMIO, pregunta:it.q.slice(0, 400), correcta:it.opts[it.correct],
       jugador:t.name, contesto:D.respuesta, acerto:ok ? 1 : 0, puntos:0, racha:t.racha || 0, bono:0}]});
   used[key(D.c, D.r)] = {turno:-1, jugador:D.quien, acerto:ok, duelo:true};
@@ -2337,7 +2575,9 @@ function pintarDuelo(){
   const a = $("actions");
   const fr = document.querySelector("#modalRoot .reloj-row"); if(fr) fr.classList.toggle("hide", D.fase === "resuelta");
   let h = "";
-  if(D.fase === "lectura" || D.fase === "tiempo"){
+  if((D.fase === "lectura" || D.fase === "tiempo") && esBot(D.quien)){
+    h = `<p class="pista">🤖 <b>${escapeHtml(teams[D.quien].name)}</b> ${D.fase === "lectura" ? "escucha la pregunta" : "está pensando"}… En la muerte súbita no hay robo.</p>`;
+  } else if(D.fase === "lectura" || D.fase === "tiempo"){
     h = `<p class="pista"><b>${escapeHtml(teams[D.quien].name)}</b>, toca tu respuesta. En la muerte súbita no hay robo.</p>`;
   } else {
     const esA = D.quien === duelo.a;
@@ -2347,6 +2587,7 @@ function pintarDuelo(){
   h += `<button class="btn btn-line solo-profe" onclick="dueloSinGanador()">Terminar sin ganador</button>`;
   a.innerHTML = h;
   if(D.fase === "resuelta"){ const md = document.querySelector("#modalRoot .modal"); if(md) md.scrollTop = md.scrollHeight; }
+  revisarBot();
 }
 function dueloSinGanador(){ if(!esProfe()) return; finDuelo(null, "La muerte súbita terminó sin ganador."); }
 function finDuelo(ganador, texto){
@@ -2396,8 +2637,9 @@ function showResults(){
   guardar(); renderAll();
   const cor = coronas(), lug = lugares();
   const orden = teams.map((t, i) => ({t, i})).sort((a, b) => b.t.score - a.t.score || a.i - b.i);
-  const top = orden[0].t.score;
-  const dec = i => teams[i].score > 0 && lug[i] <= DECIMAS.length ? DECIMAS[lug[i] - 1] : 0;
+  const top = orden[0].t.score, solo = hayBots();
+  // Los rivales de la computadora ocupan su lugar, pero no llevan décimas ni código.
+  const dec = i => !teams[i].bot && teams[i].score > 0 && lug[i] <= DECIMAS.length ? DECIMAS[lug[i] - 1] : 0;
   const cp = codigoParticipacion();
   const cods = teams.map((t, i) => dec(i) ? codigoLugar(i, lug[i]) : "");
   const nombres = orden.filter(o => o.t.score === top).map(o => o.t.name);
@@ -2407,7 +2649,8 @@ function showResults(){
   const items = orden.map(o => `<li class="${cor[o.i] === "oro" ? "first" : ""}">
       <span class="pos">${lug[o.i]}.º</span>
       ${cor[o.i] ? svgCorona(cor[o.i]) : '<span class="corona-vacia"></span>'}
-      <span class="nmb"><span class="nm">${escapeHtml(o.t.name)}</span>${dec(o.i) ? `<span class="dec">${dec(o.i)} ${dec(o.i) === 1 ? "décima" : "décimas"} · código <code>${cods[o.i]}</code></span>` : ""}</span>
+      <span class="nmb"><span class="nm">${escapeHtml(nom(o.t))}</span>${dec(o.i) ? `<span class="dec">${dec(o.i)} ${dec(o.i) === 1 ? "décima" : "décimas"} · código <code>${cods[o.i]}</code></span>`
+        : o.t.bot ? `<span class="bot-nivel">rival ${escapeHtml(o.t.bot.nivel)} de la computadora</span>` : ""}</span>
       <span class="pts">${o.t.score}</span></li>`).join("");
   // Temas para reforzar: los de menor porcentaje de acierto (sólo si ya hubo preguntas).
   const todos = temasDificiles(), temas = todos.filter(x => x.ok < x.n).slice(0, 3);
@@ -2418,8 +2661,9 @@ function showResults(){
   const dueloHtml = duelo && duelo.texto ? `<p class="duelo-res">⚔️ ${escapeHtml(duelo.texto)}</p>` : "";
   // El final de la partida va a la hoja una sola vez: Partidas y una fila por jugador en Constancias.
   if(primera && usadas()) registrarEnHoja({id:partidaId + "-fin", evento:"partida", preguntas:usadas(), codigo:cp,
-    equipos:orden.map(o => `${o.t.name} ${o.t.score}`).join(" · "), ganador:frase, duelo:duelo && duelo.texto ? duelo.texto : "",
-    jugadores:orden.map(o => ({nombre:o.t.name, puntos:o.t.score, lugar:lug[o.i], decimas:dec(o.i), codigo:cods[o.i] || cp, mejor:o.t.mejor || 0}))});
+    modo:solo ? "Contra la computadora" : "Entre alumnos",
+    equipos:orden.map(o => `${nom(o.t)} ${o.t.score}`).join(" · "), ganador:frase, duelo:duelo && duelo.texto ? duelo.texto : "",
+    jugadores:orden.filter(o => !o.t.bot).map(o => ({nombre:o.t.name, puntos:o.t.score, lugar:lug[o.i], decimas:dec(o.i), codigo:cods[o.i] || cp, mejor:o.t.mejor || 0}))});
   const pendientes = leerCola().length;
   const hojaHtml = !/^https:\/\//.test(HOJA_TRIVIAS) ? "" : `<p class="hoja-estado" id="hojaEstado">${pendientes ? `Constancia y estadísticas: enviando ${pendientes}…` : "Constancia y estadísticas guardadas en la hoja ✓"}</p>`;
   $("modalRoot").innerHTML = `
@@ -2429,10 +2673,11 @@ function showResults(){
         <h2>¡Fin del repaso!</h2>
         <p class="gana">${escapeHtml(frase)}</p>
         ${dueloHtml}
-        <p class="c-datos">${escapeHtml(MATERIA)} · ${escapeHtml(grupo || "sin grupo")} · ${escapeHtml(cuando)} · partida ${escapeHtml(partidaId)}</p>
+        <p class="c-datos">${escapeHtml(MATERIA)} · ${escapeHtml(grupo || "sin grupo")} · ${escapeHtml(cuando)} · partida ${escapeHtml(partidaId)}${solo ? " · 🤖 contra la computadora" : ""}</p>
         <ul class="rank">${items}</ul>
-        <div class="c-part">Código de participación (para todos): <code>${cp}</code></div>
-        <p class="c-nota">📸 Cada quien saca captura de esta pantalla y la sube a Academic. El 1.º, 2.º y 3.º lugar llevan su propio código.</p>
+        <div class="c-part">Código de participación${solo ? "" : " (para todos)"}: <code>${cp}</code></div>
+        <p class="c-nota">${solo ? "📸 Saca captura de esta pantalla y súbela a Academic. Si quedaste en 1.º, 2.º o 3.º lugar, llevas tu propio código."
+          : "📸 Cada quien saca captura de esta pantalla y la sube a Academic. El 1.º, 2.º y 3.º lugar llevan su propio código."}</p>
         <div class="fila centro">
           <button class="btn btn-gold" onclick="volverAJugar()">Volver a jugar</button>
           <button class="btn btn-ghost" onclick="nuevosJugadores()">Nuevos jugadores</button>
@@ -2456,7 +2701,6 @@ function showResults(){
 document.querySelectorAll(".nTurno").forEach(e => e.textContent = T_TURNO);
 document.querySelectorAll(".nRobo").forEach(e => e.textContent = T_ROBO);
 document.querySelectorAll(".nRezago").forEach(e => e.textContent = REZAGO_MIN);
-document.querySelectorAll(".nQuita").forEach(e => e.textContent = COMODIN_QUITA);
 if("speechSynthesis" in window){
   voz.cargar();
   try{ speechSynthesis.addEventListener("voiceschanged", () => voz.cargar()); }
